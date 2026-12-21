@@ -14,7 +14,7 @@ import traceback
 
 import server
 
-__version__ = "1.0.0"
+__version__ = "0.1.0"
 MODERN = "2026-07-28"
 LEGACY = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 META = "io.modelcontextprotocol/"

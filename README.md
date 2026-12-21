@@ -1,3 +1,5 @@
+<p><img src="web/mark.svg" width="72" height="72" alt="Opus 5.6 Guardrails logo: one line that stays, moves or stops"></p>
+
 # Opus 5.6 Guardrails
 
 An open dataset of the documented guardrails of Claude Opus 5.6 (`claude-opus-5-6`): what is blocked, what is limited, and which topics and prompts move you to another model. Each row has a source link and a short quote.

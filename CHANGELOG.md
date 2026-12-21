@@ -1,6 +1,13 @@
 # Changelog
 
-## v1.0.0, 2026-12-21
+## v0.1.0, 2026-12-22
+
+The project starts at v0.1.0. This release replaces the tag v1.0.0 of 2026-12-21.
+
+- Guardrails table: 2,896 rows from 265 sources, 716 specific to Opus 5.6. 2,834 quotes found on the source page, 62 on pages that need JavaScript, 0 not found.
+- Second readers checked each new row against its source: 357 corrections. `configurable_by` is null where the source states no binding rule.
+- Security fixes in `server.py`: a request with an unread body closes its connection, and a search over 2,000 characters gets 400.
+- New logo: one line that stays, moves to another model, or stops. Files in `docs/logo/`.
 
 - Ten tables: guardrails, downgrades, routing, requests, switches, messages, models, prompts, programs, timeline.
 - Quote check against each source page.

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 388 64" fill="none" >
+<g stroke="currentColor" stroke-width="8" stroke-miterlimit="8">
+<path d="M10 32Q16 32 20 28L34 14Q40 8 48 8H60" stroke="#3c79f0"/>
+<path d="M4 32H60M10 32Q16 32 20 36L30 46Q36 52 44 52H56M56 44V60"/>
+</g>
+<text x="80" y="43.5" fill="currentColor" font-family="Geist, system-ui, sans-serif" font-size="32" font-weight="600" letter-spacing="-.32" textLength="297" lengthAdjust="spacingAndGlyphs">Opus 5.6 Guardrails</text>
+</svg>
