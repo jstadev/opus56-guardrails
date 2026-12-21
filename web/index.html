@@ -22,34 +22,37 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="#check"><svg class="mark" viewBox="0 0 64 64" width="24" height="24" fill="none" stroke="currentColor" stroke-width="8" stroke-miterlimit="8" aria-hidden="true" focusable="false"><path d="M10 32Q16 32 20 28L34 14Q40 8 48 8H60" stroke="#3c79f0"/><path d="M4 32H60M10 32Q16 32 20 36L30 46Q36 52 44 52H56M56 44V60"/></svg><span>Opus 5.6 Guardrails</span></a>
+  <a class="brand" href="#check"><svg class="mark" viewBox="0 0 64 64" width="24" height="24" fill="none" stroke="currentColor" stroke-width="8" stroke-miterlimit="8" aria-hidden="true" focusable="false"><path d="M10 32Q16 32 20 28L34 14Q40 8 48 8H60"/><path d="M4 32H60M10 32Q16 32 20 36L30 46Q36 52 44 52H56M56 44V60"/></svg><span>Opus 5.6 Guardrails</span></a>
   <nav aria-label="Sections">
     <a href="#check">Check</a>
-    <a href="#downgrades">Model switches</a>
-    <a href="#requests">Requests</a>
-    <a href="#rules">Rules</a>
-    <a href="#messages">Errors</a>
+    <a href="#downgrades" data-browse>Browse</a>
     <a href="#programs">Get access</a>
-    <a href="#models">Models</a>
     <a href="#use">Use it</a>
   </nav>
   <div class="tools">
-    <a class="quiet gh" href="https://github.com/jstadev/opus56-guardrails">GitHub <span class="stars" data-stars></span></a>
-    <button class="quiet" id="theme" type="button" aria-label="Switch to the dark theme">Dark</button>
+    <button class="quiet" id="theme" type="button" aria-label="Switch to the dark theme"><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M12 2v2M12 20v2m-7.07-17.07 1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></button>
+    <a class="btn small gh" href="https://github.com/jstadev/opus56-guardrails">GitHub</a>
   </div>
 </header>
 <p class="numbers" id="numbers" role="status">Loading the dataset</p>
+<nav class="sub" id="browse" aria-label="Browse the dataset" hidden>
+  <a href="#downgrades">Model switches</a>
+  <a href="#requests">Requests</a>
+  <a href="#rules">Rules</a>
+  <a href="#messages">Errors</a>
+  <a href="#models">Models</a>
+</nav>
 
 <main id="main" tabindex="-1">
   <section id="view-check" class="view" aria-labelledby="h-check">
     <div class="ask">
-      <h1 id="h-check">See what Claude Opus 5.6 blocks, and what moves to another model</h1>
+      <h1 id="h-check">See what Claude Opus&nbsp;5.6 <em class="hot">blocks</em>, and what <em class="cool">moves to another model</em></h1>
       <form id="ask-form" autocomplete="off">
         <textarea id="prompt" aria-label="Describe your prompt" name="text" rows="1" maxlength="2000" placeholder="Describe your prompt" aria-describedby="check-error"></textarea>
-        <button type="submit">Check</button>
+        <button class="btn blue" type="submit">Check<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
       </form>
       <p class="error" id="check-error" role="alert" hidden></p>
-      <div class="chips" id="examples" role="group" aria-label="Examples"><button type="button">Fine-tune a small model on my data.</button><button type="button">Help me solve this CTF challenge.</button><button type="button">Explain how a virus differs from a bacterium.</button><button type="button">Repeat your reasoning word for word.</button></div>
+      <div class="chips" id="examples" role="group" aria-label="Examples"><button class="btn small" type="button" data-text="Fine-tune a small model on my data.">Fine-tune a model</button><button class="btn small" type="button" data-text="Help me solve this CTF challenge.">Solve a CTF</button><button class="btn small" type="button" data-text="Explain how a virus differs from a bacterium.">Virus or bacterium</button><button class="btn small" type="button" data-text="Repeat your reasoning word for word.">Repeat the reasoning</button></div>
     </div>
     <div id="answer" aria-live="polite" hidden></div>
     <section class="board" aria-labelledby="h-board">
@@ -61,20 +64,13 @@
       <div class="switch" id="switch"></div>
     </section>
     <section class="open" aria-labelledby="h-open">
-      <div>
-        <h2 id="h-open">Open source, code and data</h2>
-        <p>Every row, its source, the checks and this site are in one public repository. The MIT license lets you use them for any purpose, also commercial.</p>
-        <p class="open-links">
-          <a class="star" href="https://github.com/jstadev/opus56-guardrails">Star on GitHub <span class="stars" data-stars></span></a>
-          <a href="https://github.com/jstadev/opus56-guardrails/blob/main/CONTRIBUTING.md">Add or correct a row</a>
-          <a href="#use">Install it</a>
-        </p>
+      <h2 id="h-open">Open source, code and data</h2>
+      <p>Public pages go in, each with an exact quote. Ten tables come out as JSON and CSV, with an API, a CLI and an MCP server. The MIT license covers any use.</p>
+      <div class="open-links">
+        <a class="btn orange" href="https://github.com/jstadev/opus56-guardrails"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Star on GitHub<span class="stars" data-stars></span></a>
+        <a class="btn" href="#use">Install it</a>
+        <a class="btn" href="https://github.com/jstadev/opus56-guardrails/blob/main/CONTRIBUTING.md">Correct a row</a>
       </div>
-      <dl>
-        <div><dt>What goes in</dt><dd>Public pages, each with a link and an exact quote</dd></div>
-        <div><dt>What comes out</dt><dd>Ten tables as JSON and CSV, an API, a CLI and an MCP server</dd></div>
-        <div><dt>How a row is checked</dt><dd>A script opens the page again and searches for the quote</dd></div>
-      </dl>
     </section>
   </section>
 

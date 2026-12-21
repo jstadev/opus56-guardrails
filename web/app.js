@@ -15,6 +15,27 @@ function h(tag, props = {}, ...children) {
   return node;
 }
 
+/* ---------- icons ---------- */
+const SVG = 'http://www.w3.org/2000/svg';
+const svgNode = (tag, props) => { const node = document.createElementNS(SVG, tag); for (const [key, value] of Object.entries(props)) node.setAttribute(key, value); return node; };
+/** Icon paths from Lucide (ISC license), one per request category. */
+const ICONS = {
+  none: 'M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719',
+  cyber: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z',
+  bio: 'M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2M6.453 15h11.094M8.5 2h7',
+  cryptanalysis: 'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4zM16.5 7.5h.01',
+  frontier_llm: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6v6H9zM12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2',
+  reasoning_extraction: 'M17 5H3M21 12H8M21 19H8M3 12v7',
+  general_harms: 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01',
+  null: 'M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+  visual_content: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 9a2 2 0 1 0 4 0 2 2 0 1 0-4 0M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
+};
+function icon(key) {
+  const node = svgNode('svg', { class: 'i', viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  node.append(svgNode('path', { d: ICONS[key] || ICONS.none }));
+  return node;
+}
+
 /* ---------- words ---------- */
 const NAMES = {
   cyber: 'Cybersecurity', bio: 'Biology and chemistry', cryptanalysis: 'Cryptanalysis and math',
@@ -95,7 +116,7 @@ function segment(host, options, value, change) {
 let pickId = 0;
 function pick(label, options, value, change) {
   const id = `pick-${++pickId}`;
-  const button = h('button', { type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': id });
+  const button = h('button', { class: 'btn', type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': id });
   const list = h('ul', { id, role: 'listbox', tabindex: '-1', 'aria-label': label, hidden: true });
   const box = h('div', { class: 'pick' }, button, list);
   let at = 0;
@@ -191,7 +212,7 @@ function makeList(key) {
   const state = { q: '' };
   let shown = PAGE;
   const list = h('ul', { class: 'list' }), count = h('p', { class: 'count', role: 'status' });
-  const more = h('button', { class: 'more', type: 'button', onclick: () => { const from = shown; shown += PAGE; draw(); list.children[from]?.firstChild.focus(); } }, 'Show more');
+  const more = h('button', { class: 'btn more', type: 'button', onclick: () => { const from = shown; shown += PAGE; draw(); list.children[from]?.firstChild.focus(); } }, 'Show more');
   const csv = h('a', { class: 'quiet', download: true }, 'Download CSV');
   const input = h('input', { type: 'search', placeholder: view.search, 'aria-label': view.search, autocomplete: 'off', spellcheck: 'false',
     oninput: () => { state.q = input.value.trim().toLowerCase(); shown = PAGE; draw(); } });
@@ -208,7 +229,7 @@ function makeList(key) {
     filters.append(controls[field].node);
   }
   for (const [field, [label]] of Object.entries(view.toggles || {})) {
-    filters.append(h('button', { class: 'toggle', type: 'button', 'aria-pressed': 'false', onclick: (e) => {
+    filters.append(h('button', { class: 'btn toggle', type: 'button', 'aria-pressed': 'false', onclick: (e) => {
       state[field] = !state[field]; e.currentTarget.setAttribute('aria-pressed', String(state[field])); shown = PAGE; draw();
     } }, label));
   }
@@ -314,13 +335,12 @@ function drawBoard() {
     }
   }
   const order = [...ends].sort((a, b) => ['allowed', 'moves', 'stops'].indexOf(a[1].cls) - ['allowed', 'moves', 'stops'].indexOf(b[1].cls));
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('aria-hidden', 'true');
+  const svg = svgNode('svg', { class: 'wires', 'aria-hidden': 'true' });
   host.replaceChildren(svg,
     h('div', { class: 'from' },
-      h('button', { type: 'button', 'data-from': 'none', onclick: () => go('#requests') }, h('b', {}, 'Everything else'), h('small', {}, 'See the request types')),
-      rows.map((r) => h('button', { type: 'button', 'data-from': r.refusal_category, onclick: () => openRoute(r) },
-        h('b', {}, name(r.refusal_category)), h('small', {}, r.triggers?.[0] || 'Open the details')))),
+      h('button', { class: 'btn', type: 'button', 'data-from': 'none', onclick: () => go('#requests') }, h('span', { class: 'glyph' }, icon('none')), h('b', {}, 'Everything else')),
+      rows.map((r) => h('button', { class: 'btn', type: 'button', 'data-from': r.refusal_category, onclick: () => openRoute(r) },
+        h('span', { class: `glyph ${r.outcome === 'fallback' ? 'moves' : 'stops'}` }, icon(r.refusal_category)), h('b', {}, name(r.refusal_category))))),
     h('div', { class: 'to' }, order.map(([key, end]) => h('div', { class: `end ${end.cls}`, 'data-to': key }, h('b', {}, end.title), h('small', {}, end.text)))));
   for (const button of host.querySelectorAll('[data-from]')) {
     const on = () => light(button.dataset.from), off = () => light(lit);
@@ -330,7 +350,7 @@ function drawBoard() {
   wires(); light(lit);
 }
 function wires() {
-  const host = $('switch'), svg = host.querySelector('svg');
+  const host = $('switch'), svg = host.querySelector('.wires');
   if (!svg || !host.offsetWidth) return;
   const base = host.getBoundingClientRect(), left = base.left + host.clientLeft, top = base.top + host.clientTop;
   const slots = (attr) => {
@@ -338,31 +358,29 @@ function wires() {
     for (const link of board) map.set(link[attr], [...(map.get(link[attr]) || []), link]);
     return map;
   };
-  const spread = (box, i, n) => box.top - top + box.height / 2 + (i - (n - 1) / 2) * Math.min(9, (box.height - 16) / Math.max(n, 1));
+  const spread = (box, i, n) => box.top - top + box.height / 2 + (i - (n - 1) / 2) * Math.min(18, (box.height - 28) / Math.max(n - 1, 1));
   const starts = slots('from'), stops = slots('to');
-  svg.replaceChildren(...board.map((link) => {
+  svg.replaceChildren(...board.flatMap((link) => {
     const a = host.querySelector(`[data-from="${link.from}"]`).getBoundingClientRect();
     const b = host.querySelector(`[data-to="${CSS.escape(link.to)}"]`).getBoundingClientRect();
     const x1 = a.right - left, x2 = b.left - left, mid = (x1 + x2) / 2;
     const y1 = spread(a, starts.get(link.from).indexOf(link), starts.get(link.from).length);
     const y2 = spread(b, stops.get(link.to).indexOf(link), stops.get(link.to).length);
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`);
-    path.setAttribute('class', link.cls);
-    if (link.dashed) path.setAttribute('stroke-dasharray', '5 5');
-    path.dataset.key = link.from;
-    return path;
+    const d = `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+    const band = svgNode('path', { d, class: `band ${link.cls}${link.dashed ? ' opt' : ''}` }), dot = svgNode('path', { d, class: `dot ${link.cls}`, pathLength: 100 });
+    band.dataset.key = dot.dataset.key = link.from;
+    return [band, dot];
   }));
 }
 function light(key) {
   const host = $('switch'), known = key && board.some((l) => l.from === key);
   host.classList.toggle('focus', Boolean(known));
-  for (const path of host.querySelectorAll('path')) path.classList.toggle('on', path.dataset.key === key);
+  for (const path of host.querySelectorAll('.wires path')) path.classList.toggle('on', path.dataset.key === key);
   for (const button of host.querySelectorAll('[data-from]')) button.classList.toggle('on', Boolean(known) && button.dataset.from === key);
 }
 function openRoute(row) {
   const n = cache.downgrades.filter((r) => r.refusal_category === row.refusal_category).length;
-  sheet('routing', row, n ? h('button', { class: 'more start', type: 'button', onclick: () => { $('sheet').close(); go(`#downgrades/${row.refusal_category}`); } }, `See ${n} topics and prompts`) : null);
+  sheet('routing', row, n ? h('button', { class: 'btn start', type: 'button', onclick: () => { $('sheet').close(); go(`#downgrades/${row.refusal_category}`); } }, `See ${n} topics and prompts`) : null);
 }
 
 /* ---------- check ---------- */
@@ -452,7 +470,7 @@ function drawUse(stats) {
     ['Your own copy of this site', `git clone ${REPO}\ncd opus56-guardrails\npython3 server.py`],
   ];
   $('snippets').replaceChildren(...samples.map(([label, code]) => {
-    const button = h('button', { type: 'button', 'aria-label': `Copy: ${label}`, onclick: async () => {
+    const button = h('button', { class: 'btn small', type: 'button', 'aria-label': `Copy: ${label}`, onclick: async () => {
       try { await navigator.clipboard.writeText(code); button.textContent = 'Copied'; } catch { button.textContent = 'Copy failed'; }
       setTimeout(() => { button.textContent = 'Copy'; }, 1600);
     } }, 'Copy');
@@ -462,6 +480,7 @@ function drawUse(stats) {
 
 /* ---------- routes ---------- */
 const PAGES = ['check', 'downgrades', 'requests', 'rules', 'messages', 'programs', 'models', 'use'];
+const BROWSE = ['downgrades', 'requests', 'rules', 'messages', 'models'];
 // A page with two lists: [list, label]. Each list has its own address.
 const PAIRS = {
   downgrades: [['downgrades', 'Safety topics'], ['switches', 'Other causes']],
@@ -475,8 +494,9 @@ async function route() {
   const pair = Object.keys(PAIRS).find((page) => PAIRS[page].some(([key]) => key === asked));
   const page = pair || (asked === 'timeline' ? 'models' : asked), now = PAGES.includes(page) ? page : 'check';
   for (const p of PAGES) $(`view-${p}`).hidden = p !== now;
-  for (const link of document.querySelectorAll('.top nav a')) {
-    if (link.hash === `#${now}`) { link.setAttribute('aria-current', 'page'); link.scrollIntoView({ block: 'nearest', inline: 'center' }); } else link.removeAttribute('aria-current');
+  $('browse').hidden = !BROWSE.includes(now);
+  for (const link of document.querySelectorAll('.top nav a, .sub a')) {
+    if (link.hash === `#${now}` || ('browse' in link.dataset && BROWSE.includes(now))) { link.setAttribute('aria-current', 'page'); link.scrollIntoView({ block: 'nearest', inline: 'center' }); } else link.removeAttribute('aria-current');
   }
   scrollTo(0, 0);
   if (now === 'check') { wires(); return; }
@@ -511,9 +531,9 @@ async function stars() {
       count = String((await answer.json()).stargazers_count);
       sessionStorage.setItem('stars', count);
     }
-    if (!/^\d+$/.test(count)) return;
+    if (!/^[1-9]\d*$/.test(count)) return;
     for (const place of document.querySelectorAll('[data-stars]')) {
-      place.textContent = `★ ${Number(count).toLocaleString('en')}`;
+      place.textContent = Number(count).toLocaleString('en');
     }
   } catch { /* GitHub did not answer, or storage is off */ }
 }
@@ -521,7 +541,6 @@ async function stars() {
 /* ---------- start ---------- */
 function theme() {
   const dark = document.documentElement.dataset.theme === 'dark';
-  $('theme').textContent = dark ? 'Light' : 'Dark';
   $('theme').setAttribute('aria-label', `Switch to the ${dark ? 'light' : 'dark'} theme`);
 }
 async function start() {
@@ -535,7 +554,7 @@ async function start() {
   $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) $('sheet').close(); });
   $('ask-form').addEventListener('submit', (e) => { e.preventDefault(); check($('prompt').value); });
   $('prompt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ask-form').requestSubmit(); } });
-  for (const chip of $('examples').children) chip.addEventListener('click', () => { $('prompt').value = chip.textContent; check(chip.textContent); });
+  for (const chip of $('examples').children) chip.addEventListener('click', () => { $('prompt').value = chip.dataset.text; check(chip.dataset.text); });
   const place = (next) => { surface = next; if (cache.routing) drawBoard(); };
   const more = pick('Cloud platforms', CLOUD.map((s) => [s, name(s)]), '', (s) => { seg.set(''); place(s); });
   const seg = segment($('surfaces'), MAIN.map((s) => [s, name(s)]), surface, (s) => { more.set(''); place(s); });
@@ -547,7 +566,7 @@ async function start() {
     const [stats, routing, downgrades] = await Promise.all([get('/api/stats'), get('/api/routing?limit=500'), get('/api/downgrades?limit=5000')]);
     cache.routing ??= routing.rows; cache.downgrades ??= downgrades.rows;
     const n = (value) => value.toLocaleString('en');
-    $('numbers').replaceChildren(...[[n(stats.total), 'rows'], [n(stats.downgrades), 'switch topics'], [n(stats.sources), 'sources'], [n(stats.quotes_found), 'quotes found on the source page'], [day(stats.retrieved), 'last check']]
+    $('numbers').replaceChildren(...[[n(stats.total), 'rows'], [n(stats.sources), 'sources'], [day(stats.retrieved), 'last check']]
       .map(([value, label]) => h('span', {}, h('b', {}, value), ` ${label}`)));
     drawBoard();
     new ResizeObserver(wires).observe($('switch'));

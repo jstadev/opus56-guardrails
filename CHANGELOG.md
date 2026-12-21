@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.1, 2026-12-22
+
+- New page design. Blue means that another model answers; orange means that the request stops.
+- The menu has four items: Check, Browse, Get access and Use it. All section addresses stay the same.
+- Icons: Lucide, ISC license.
+
 ## v0.1.0, 2026-12-22
 
 The project starts at v0.1.0. This release replaces the tag v1.0.0 of 2026-12-21.
