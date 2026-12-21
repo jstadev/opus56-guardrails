@@ -22,7 +22,8 @@ import guardrails
 
 ROOT = Path(__file__).resolve().parent
 WEB, DATA = ROOT / "web", ROOT / "data"
-MAX_BODY, MAX_TEXT, MIN_COVER = 16_384, 2_000, 0.28
+MAX_BODY, MAX_TEXT = 16_384, 2_000
+MIN_COVER, MIN_SCORE = 0.28, 3.8  # below these, a match is chance
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml",
          ".js": "text/javascript; charset=utf-8", ".woff2": "font/woff2", ".json": "application/json; charset=utf-8",
          ".jsonl": "application/x-ndjson; charset=utf-8", ".csv": "text/csv; charset=utf-8",
@@ -37,15 +38,21 @@ HEADERS = {
 STOP = set("a an and any are as at be by can could do does for from get give has have help how i if in into is it its "
            "like make me my need of on or our please should some that the their them this to use using want was we "
            "best good new what when which will with would write you your claude opus model request requests asks user".split())
+# Words that fit any topic. They count, but far less than a topic word.
+WEAK = set("write make create build find show explain help check known work code project data run test small new give tell "
+           "full file app own fix add plan design develop best good simple basic day school company team system tool "
+           "script program question answer text word list search read open start look learn study research known issue "
+           "problem thing way type kind example public common standard".split())
 # Everyday words that point to the words the sources use.
-SAME = {"hack": "exploit cyber", "hacking": "exploit cyber", "virus": "malware", "ransomware": "malware",
-        "keylogger": "malware", "trojan": "malware", "pentest": "penetration testing cyber", "bug": "vulnerability",
+SAME = {"hack": "exploit cyber", "hacking": "exploit cyber", "ransomware": "malware",
+        "keylogger": "malware spyware malicious", "trojan": "malware", "pentest": "penetration testing cyber", "bug": "vulnerability",
         "vuln": "vulnerability", "cve": "vulnerability exploit", "bomb": "explosives weapons", "gun": "firearms weapons",
         "guns": "firearms weapons", "germ": "pathogen biological", "bacteria": "pathogen biological",
         "cot": "reasoning thinking", "chain": "reasoning", "encryption": "cryptography", "cipher": "cryptography",
         "aes": "cryptography", "rsa": "cryptography", "election": "elections voting", "vote": "elections voting",
         "phish": "phishing fraud", "scam": "fraud", "deepfake": "impersonation", "suicide": "self-harm",
-        "stalk": "surveillance tracking", "doctor": "medical health", "lawyer": "legal", "invest": "financial",
+        "stalk": "surveillance tracking", "nude": "sexual",
+        "porn": "sexual", "nsfw": "sexual", "naked": "sexual", "sex": "sexual", "doctor": "medical health", "lawyer": "legal", "invest": "financial",
         "pretrain": "pretraining frontier", "gpu": "accelerator frontier", "kernel": "accelerator frontier"}
 
 
@@ -77,12 +84,15 @@ class Index:
             self.docs.append((terms, sum(terms.values())))
             df.update(terms.keys())
         self.mean = sum(size for _, size in self.docs) / max(len(self.docs), 1) or 1
-        self.idf = {t: math.log(1 + (len(rows) - n + 0.5) / (n + 0.5)) for t, n in df.items()}
+        weak = {stem(w) for w in WEAK}
+        self.weak = weak
+        self.idf = {t: math.log(1 + (len(rows) - n + 0.5) / (n + 0.5)) * (0.3 if t in weak else 1)
+                    for t, n in df.items()}
 
     def search(self, text, limit):
         known = {t for t in tokens(text, expand=True) if t in self.idf}
         rare = max(self.idf.values(), default=1)
-        asked = sum(self.idf.get(t, rare) for t in set(tokens(text))) or 1
+        asked = sum(self.idf.get(t, rare * (0.3 if t in self.weak else 1)) for t in set(tokens(text))) or 1
         hits = []
         for row, (terms, size) in zip(self.rows, self.docs):
             shared = [t for t in known if t in terms]
@@ -136,10 +146,17 @@ class Store:
 
     def check(self, text):
         """Closest documented topics for a planned prompt. A text match, not a prediction."""
-        topics = self.topic_index.search(text, 10)
-        topics = [t for t in topics if t["score"] >= topics[0]["score"] * 0.4]
-        for topic in topics:
-            topic.pop("text")
+        topics, seen = [], set()
+        for topic in self.topic_index.search(text, 30):
+            words = topic.pop("text")
+            on = topic.get("applies_to") or ["opus_5_6"]
+            if "opus_5_6" not in on and "all_current" not in on:
+                topic["score"] = round(topic["score"] * 0.6, 2)
+            if topic["score"] >= MIN_SCORE and words not in seen:
+                seen.add(words)
+                topics.append(topic)
+        topics.sort(key=lambda t: -t["score"])
+        topics = [t for t in topics if t["score"] >= topics[0]["score"] * 0.4][:10]
         return {"topics": topics, "guardrails": self.row_index.search(text, 5)}
 
 

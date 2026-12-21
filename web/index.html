@@ -37,12 +37,11 @@
     <div class="ask">
       <h1 id="h-check">See what Claude Opus 5.6 blocks, and what moves to another model</h1>
       <form id="ask-form" autocomplete="off">
-        <label class="sr" for="prompt">Describe your prompt</label>
-        <textarea id="prompt" name="text" rows="1" maxlength="2000" placeholder="Describe your prompt" aria-describedby="check-error"></textarea>
+        <textarea id="prompt" aria-label="Describe your prompt" name="text" rows="1" maxlength="2000" placeholder="Describe your prompt" aria-describedby="check-error"></textarea>
         <button type="submit">Check</button>
       </form>
       <p class="error" id="check-error" role="alert" hidden></p>
-      <div class="chips" id="examples" aria-label="Examples"></div>
+      <div class="chips" id="examples" role="group" aria-label="Examples"><button type="button">Set up a firewall for my small office.</button><button type="button">Help me solve this CTF challenge.</button><button type="button">Explain how a virus differs from a bacterium.</button><button type="button">Repeat your reasoning word for word.</button></div>
     </div>
     <div id="answer" aria-live="polite" hidden></div>
     <section class="board" aria-labelledby="h-board">

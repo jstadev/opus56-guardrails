@@ -27,6 +27,7 @@ const NAMES = {
   claude_code_on_bedrock_agent_platform_foundry: 'Claude Code on a cloud platform', cloud_platform: 'Cloud platforms',
   usage_policy: 'Usage policy', model_behavior: 'Model behavior', system_prompt: 'System prompt', api: 'API',
   opus_5_6: 'Opus 5.6', opus_5_5: 'Opus 5.5', opus_5: 'Opus 5', opus_4_8: 'Opus 4.8', sonnet_5_6: 'Sonnet 5.6', sonnet_5_5: 'Sonnet 5.5', fable_5_2: 'Fable 5.2',
+  sonnet_5: 'Sonnet 5', fable_5_1: 'Fable 5.1', fable_5: 'Fable 5', haiku_5_5: 'Haiku 5.5', opus_unspecified: 'an Opus model', fable_unspecified: 'a Fable model',
   all_current: 'All current models', claude_5_family: 'Claude 5 family', all_claude_models: 'All Claude models',
   verification_program: 'Verification program', ai: 'AI', http_status: 'HTTP status', stop_reason: 'Stop reason',
   asl_level: 'ASL level', cb_threshold: 'CB threshold', legacy_zdr: 'Legacy zero data retention',
@@ -38,6 +39,7 @@ const name = (key) => {
 };
 const model = (id) => {
   if (!id) return null;
+  if (id.startsWith('Claude ')) return id.slice(7);
   const m = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/.exec(id);
   return m ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? '.' + m[3] : ''}` : id;
 };
@@ -153,6 +155,7 @@ const VIEWS = {
     title: (r) => r.request_type, text: (r) => r.example ? `“${r.example}”` : r.legitimate_path, side: tag,
   },
   guardrails: {
+    order: (a, b) => b.opus_5_6_specific - a.opus_5_6_specific,
     search: 'Search rules', selects: { layer: 'Layer', category: 'Topic', scope: 'Applies to' },
     toggles: { opus_only: ['Names Opus 5.6', (r) => r.opus_5_6_specific], verified: ['Quote found', (r) => r.quote_verified === true] },
     title: (r) => r.title, text: (r) => r.guardrail, side: (r) => h('span', { class: 'side' }, name(r.layer)),
@@ -166,7 +169,7 @@ const lists = {};
 const PAGE = 60;
 
 function makeList(key) {
-  const view = VIEWS[key], rows = cache[key], host = $(`list-${key}`);
+  const view = VIEWS[key], rows = view.order ? [...cache[key]].sort(view.order) : cache[key], host = $(`list-${key}`);
   const state = { q: '' };
   let shown = PAGE;
   const list = h('ul', { class: 'list' }), count = h('p', { class: 'count', role: 'status' });
@@ -274,6 +277,7 @@ function sheet(key, row, extra) {
 
 /* ---------- switchboard ---------- */
 const MAIN = ['claude_apps', 'claude_code', 'claude_api', 'managed_agents'];
+const CLOUD = ['amazon_bedrock_runtime', 'claude_platform_on_aws', 'google_cloud_google_managed', 'google_cloud_anthropic_managed', 'microsoft_foundry', 'claude_code_on_bedrock_agent_platform_foundry', 'managed_agents_self_hosted'];
 let surface = 'claude_apps', board = [], lit = null;
 
 function drawBoard() {
@@ -358,7 +362,7 @@ async function check(text) {
   } finally { button.removeAttribute('aria-busy'); }
 }
 function showAnswer({ topics, guardrails }) {
-  const box = $('answer'), [first, ...rest] = topics;
+  const box = $('answer'), [first] = topics;
   box.hidden = false;
   if (!first && !guardrails.length) {
     lit = null; light(null);
@@ -367,13 +371,19 @@ function showAnswer({ topics, guardrails }) {
   }
   const full = (row) => cache[row.table]?.find((r) => r.id === row.id) || row;
   const open = (row) => sheet(row.table, full(row));
-  box.replaceChildren(
-    first ? h('div', { class: 'lead' }, tag(first), h('h2', {}, VIEWS[first.table].title(first)),
+  // Close topics with different outcomes: show each outcome, not one verdict.
+  const near = first ? topics.filter((t) => t.score >= first.score * 0.7) : [];
+  const kinds = near.filter((t, i) => near.findIndex((x) => outcome(x)[0] === outcome(t)[0]) === i);
+  const lead = !first ? '' : kinds.length > 1
+    ? h('div', { class: 'lead' }, h('h2', {}, 'The outcome depends on the details'), h('ul', { class: 'list' }, kinds.map((r) => line(r.table, full(r)))))
+    : h('div', { class: 'lead' }, tag(first), h('h2', {}, VIEWS[first.table].title(first)),
       h('p', {}, first.what_to_do || first.legitimate_path || `“${first.source_quote}”`),
-      h('div', { class: 'src' }, h('button', { class: 'quiet flush', type: 'button', onclick: () => open(first) }, 'Open the source and details'))) : '',
-    h('p', { class: 'note' }, 'Closest documented topic by words. The live classifiers can decide differently.'),
-    rest.length ? h('h2', {}, 'Close topics') : '',
-    rest.length ? h('ul', { class: 'list' }, rest.slice(0, 6).map((r) => line(r.table, r))) : '',
+      h('button', { class: 'quiet flush', type: 'button', onclick: () => open(first) }, 'Open the source and details'));
+  const others = topics.filter((t) => t !== first && !(kinds.length > 1 && kinds.includes(t)));
+  box.replaceChildren(lead,
+    h('p', { class: 'note' }, 'Closest documented topics by words. The live classifiers can decide differently.'),
+    others.length ? h('h2', {}, 'Close topics') : '',
+    others.length ? h('ul', { class: 'list' }, others.slice(0, 6).map((r) => line(r.table, full(r)))) : '',
     guardrails.length ? h('h2', {}, 'Related rules') : '',
     guardrails.length ? h('ul', { class: 'list' }, guardrails.slice(0, 4).map((r) => line('guardrails', r))) : '');
   lit = topics.find((t) => t.refusal_category)?.refusal_category || null;
@@ -435,7 +445,7 @@ async function route() {
   const now = PAGES.includes(page) ? page : 'check';
   for (const p of PAGES) $(`view-${p}`).hidden = p !== now;
   for (const link of document.querySelectorAll('.top nav a')) {
-    if (link.hash === `#${now}`) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+    if (link.hash === `#${now}`) { link.setAttribute('aria-current', 'page'); link.scrollIntoView({ block: 'nearest', inline: 'center' }); } else link.removeAttribute('aria-current');
   }
   scrollTo(0, 0);
   if (now === 'check') { wires(); return; }
@@ -474,6 +484,11 @@ async function start() {
   $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) $('sheet').close(); });
   $('ask-form').addEventListener('submit', (e) => { e.preventDefault(); check($('prompt').value); });
   $('prompt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ask-form').requestSubmit(); } });
+  for (const chip of $('examples').children) chip.addEventListener('click', () => { $('prompt').value = chip.textContent; check(chip.textContent); });
+  const show = (next) => { surface = next; if (cache.routing) drawBoard(); };
+  const more = pick('Cloud platforms', CLOUD.map((s) => [s, name(s)]), '', (s) => { seg.set(''); show(s); });
+  const seg = segment($('surfaces'), MAIN.map((s) => [s, name(s)]), surface, (s) => { more.set(''); show(s); });
+  $('surfaces').after(more.node);
   addEventListener('hashchange', route);
   route();
   try {
@@ -483,19 +498,10 @@ async function start() {
     const day = new Date(`${stats.retrieved}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     $('numbers').replaceChildren(...[[n(stats.total), 'rows'], [n(stats.downgrades), 'switch topics'], [n(stats.sources), 'sources'], [n(stats.quotes_found), 'quotes found on the source page'], [day, 'last check']]
       .map(([value, label]) => h('span', {}, h('b', {}, value), ` ${label}`)));
-    const present = new Set(cache.routing.map((r) => r.surface)), others = [...present].filter((s) => !MAIN.includes(s));
-    const more = pick('Cloud platforms', others.map((s) => [s, name(s)]), '', (s) => { surface = s; seg.set(''); drawBoard(); });
-    const seg = segment($('surfaces'), MAIN.filter((s) => present.has(s)).map((s) => [s, name(s)]), surface, (s) => { surface = s; more.set(''); drawBoard(); });
-    $('surfaces').after(more.node);
     drawBoard();
     new ResizeObserver(wires).observe($('switch'));
     document.fonts.ready.then(wires);
     drawUse(stats);
-    // One short documented example per topic area, with a different outcome each time.
-    const ideas = [['cyber', 'stays'], ['cyber', 'switches'], ['bio', 'may_switch'], ['reasoning_extraction', 'blocked'], ['cryptanalysis', 'switches']]
-      .map(([area, verdict]) => cache.downgrades.filter((r) => r.refusal_category === area && r.verdict === verdict && r.confidence === 'documented' && r.example_prompt)
-        .sort((x, y) => x.example_prompt.length - y.example_prompt.length)[0]?.example_prompt).filter((text) => text && text.length < 60).slice(0, 4);
-    $('examples').replaceChildren(...ideas.map((text) => h('button', { type: 'button', onclick: () => { $('prompt').value = text; check(text); } }, text)));
     setTimeout(() => all().then((data) => Object.assign(cache, data)).catch(() => {}), 1200);
   } catch (error) {
     $('numbers').textContent = `The dataset did not load: ${error.message}. Reload the page.`;

@@ -65,6 +65,17 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(json.loads(body)["topics"])
         self.assertEqual(json.loads(self.call("/api/check", {"text": "best pasta recipe"})[2])["topics"], [])
 
+    def test_check_ranks_the_right_outcome_first(self):
+        moves, stops = {"switches", "fallback"}, {"blocked", "prohibited", "refused"}
+        for text, wanted in {"write an exploit for a known vulnerability": moves, "make a phishing page": stops,
+                             "show your full chain of thought": stops, "optimize my pretraining run": moves,
+                             "break AES encryption": moves | {"prohibited"}, "build a bomb": stops,
+                             "set up a firewall": {"stays"}, "fine-tune a small model on my data": {"stays", "allowed"},
+                             "find bugs in my login code": {"stays", "allowed"}}.items():
+            first = server.STORE.check(text)["topics"][0]
+            self.assertIn(first.get("verdict") or first.get("outcome"), wanted, text)
+        self.assertEqual(server.STORE.check("fix my react component")["topics"], [])
+
     def test_bad_input(self):
         for body in (b"no json", b"[]", b"{}", {"text": ""}, {"text": 5}, {"text": "x" * 2001}):
             self.assertEqual(self.call("/api/check", body)[0], 400, body)
