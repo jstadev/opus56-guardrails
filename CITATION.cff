@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: Opus 5.6 Guardrails
+message: If you use this dataset, please cite it.
+type: dataset
+authors:
+  - name: jstadev
+url: https://opus56.xyz
+repository-code: https://github.com/jstadev/opus56-guardrails
+license: MIT
+version: 1.0.0
+date-released: 2026-12-21
+abstract: The documented guardrails of Claude Opus 5.6, with a source link and a verbatim quote for each row.

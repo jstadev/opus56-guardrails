@@ -1,0 +1,31 @@
+{
+  "name": "opus56",
+  "description": "The documented guardrails of Claude Opus 5.6, as a dataset for developers. Independent, not made by Anthropic.",
+  "owner": {
+    "name": "jstadev",
+    "url": "https://github.com/jstadev"
+  },
+  "plugins": [
+    {
+      "name": "opus56-guardrails",
+      "displayName": "Opus 5.6 Guardrails",
+      "description": "Find out why Claude Opus 5.6 flagged, refused or switched models, and the documented next step. Each answer has a source link.",
+      "source": "./",
+      "author": {
+        "name": "jstadev",
+        "url": "https://github.com/jstadev"
+      },
+      "homepage": "https://opus56.xyz",
+      "repository": "https://github.com/jstadev/opus56-guardrails",
+      "keywords": ["opus-5-6", "guardrails", "refusal", "fallback", "mcp"],
+      "category": "development",
+      "skills": ["./plugin/skills/flagged-request"],
+      "mcpServers": {
+        "guardrails": {
+          "command": "python3",
+          "args": ["${CLAUDE_PLUGIN_ROOT}/mcp_server.py"]
+        }
+      }
+    }
+  ]
+}

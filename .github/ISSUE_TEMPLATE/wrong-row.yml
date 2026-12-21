@@ -1,0 +1,20 @@
+name: Wrong row
+description: A row does not match its source, or the source changed.
+title: "Row <id>: "
+labels: [data]
+body:
+  - type: input
+    id: row
+    attributes: {label: Row, placeholder: downgrade-042}
+    validations: {required: true}
+  - type: textarea
+    id: wrong
+    attributes: {label: What is wrong}
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes: {label: Link to the page that shows the correct fact}
+    validations: {required: true}
+  - type: textarea
+    id: quote
+    attributes: {label: Exact sentence from that page}

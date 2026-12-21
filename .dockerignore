@@ -1,0 +1,17 @@
+.git
+.gitignore
+.dockerignore
+Dockerfile
+.check-out
+.env
+.env.*
+**/__pycache__
+raw
+tests
+tools
+deploy
+plugin
+.claude-plugin
+js
+*.md
+!README.md

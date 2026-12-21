@@ -1,0 +1,17 @@
+name: Missing rule
+description: A public page documents a rule that the dataset does not have.
+title: "Missing: "
+labels: [data]
+body:
+  - type: textarea
+    id: rule
+    attributes: {label: The rule in one sentence}
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes: {label: Link to the page}
+    validations: {required: true}
+  - type: textarea
+    id: quote
+    attributes: {label: Exact sentence from that page}
+    validations: {required: true}

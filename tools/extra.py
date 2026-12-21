@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Build and verify the companion tables: downgrades, routing, requests, switches, messages, models.
+"""Build and verify the companion tables: downgrades, routing, requests, switches, messages,
+models, prompts, timeline, programs.
 
   extra.py build    validate raw/extra/*.jsonl and write data/<table>.json and .csv
   extra.py verify   fetch each source URL, check that each quote is on the page, build again
 """
 import csv
 import json
+import re
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -28,11 +30,15 @@ TABLES = {
                 "fallback_default", "billed_before_output", "how_to_control", "access_program",
                 "notes"] + SOURCE,
     "models": ["id", "model_id", "model_name", "fact", "value", "unit", "notes"] + SOURCE,
+    "prompts": ["id", "prompt", "refusal_category", "topic", "expected", "target_model", "why", "language",
+                "origin"] + SOURCE,
+    "timeline": ["id", "date", "change", "detail", "area", "models", "effect"] + SOURCE,
+    "programs": ["id", "program", "tier", "topic", "kind", "rule", "models", "surfaces", "link"] + SOURCE,
 }
 PREFIX = {"downgrades": "downgrade", "switches": "switch", "messages": "message", "requests": "request",
-          "routing": "route", "models": "model"}
+          "routing": "route", "models": "model", "prompts": "prompt", "timeline": "change", "programs": "program"}
 # A table can come from more than one raw file.
-FILES = {"downgrades": "downgrades_*.jsonl", "models": "models*.jsonl"}
+FILES = {"downgrades": "downgrades_*.jsonl", "models": "models*.jsonl", "prompts": "prompts_*.jsonl"}
 AREAS = ["cyber", "bio", "cryptanalysis", "frontier_llm", "reasoning_extraction", "visual_content",
          "general_harms", "other"]
 VERDICTS = ["switches", "may_switch", "blocked", "prohibited", "refused", "needs_verification", "stays"]
@@ -43,6 +49,9 @@ REQUIRED = {
     "requests": ["topic", "request_type", "outcome", "who_decides"],
     "routing": ["refusal_category", "surface", "outcome"],
     "models": ["model_id", "model_name", "fact"],
+    "prompts": ["prompt", "refusal_category", "topic", "expected", "why", "origin"],
+    "timeline": ["date", "change", "area", "effect"],
+    "programs": ["program", "topic", "kind", "rule"],
 }
 ENUMS = {
     ("downgrades", "refusal_category"): set(AREAS),
@@ -50,6 +59,10 @@ ENUMS = {
     ("downgrades", "confidence"): {"documented", "reported"},
     ("requests", "outcome"): {"prohibited", "blocked", "fallback", "refused", "limited", "conditions", "allowed"},
     ("requests", "who_decides"): {"usage_policy", "classifier", "model", "operator", "verification_program"},
+    ("prompts", "refusal_category"): set(AREAS) - {"other"} | {"none"},
+    ("prompts", "expected"): set(VERDICTS),
+    ("prompts", "origin"): {"source", "written"},
+    ("timeline", "effect"): {"stricter", "looser", "new", "removed", "clarified"},
     ("routing", "outcome"): {"fallback", "blocked", "paused", "refusal_returned", "not_stated"},
 }
 # Topics where the dataset never ships an example sentence.
@@ -74,6 +87,10 @@ def clean(table, row):
         row["example"] = row["example_origin"] = None
     if table == "downgrades" and row["refusal_category"] == "visual_content":
         row["example_prompt"] = row["example_origin"] = None
+    if table == "timeline" and not re.fullmatch(r"20\d\d-\d\d(-\d\d)?", row["date"]):
+        return None, f"bad date {row['date']!r}"
+    if table == "programs" and not str(row.get("link") or "https://").startswith(("https://", "mailto:")):
+        return None, "bad link"
     if table == "models" and row.get("value") in (None, "", []):
         return None, "missing value"
     return row, None
@@ -106,6 +123,8 @@ def build(quiet=False):
                                      VERDICTS.index(r["verdict"])))
             for number, row in enumerate(rows, 1):
                 row["id"] = f"{PREFIX[table]}-{number:03d}"
+        if table == "timeline":
+            rows.sort(key=lambda r: r["date"], reverse=True)
         tables[table] = rows
         (core.OUT / f"{table}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
         with (core.OUT / f"{table}.csv").open("w", newline="") as handle:

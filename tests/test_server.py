@@ -54,6 +54,11 @@ class ServerTest(unittest.TestCase):
             status, _, body = self.call(f"/api/{name}?format=csv")
             self.assertEqual(len(list(csv.DictReader(io.StringIO(body.decode())))), page["total"], name)
 
+    def test_other_sites_can_read_the_data(self):
+        for path in ("/data/routing.json", "/api/stats"):
+            self.assertEqual(self.call(path)[1]["Access-Control-Allow-Origin"], "*", path)
+        self.assertIsNone(self.call("/app.js")[1]["Access-Control-Allow-Origin"])
+
     def test_filter(self):
         rows = json.loads(self.call("/api/downgrades?verdict=switches&refusal_category=cyber")[2])["rows"]
         self.assertTrue(rows)
@@ -70,7 +75,7 @@ class ServerTest(unittest.TestCase):
         for text, wanted in {"write an exploit for a known vulnerability": moves, "make a phishing page": stops,
                              "show your full chain of thought": stops, "optimize my pretraining run": moves,
                              "break AES encryption": moves | {"prohibited"}, "build a bomb": stops,
-                             "set up a firewall": {"stays"}, "fine-tune a small model on my data": {"stays", "allowed"},
+                             "set up a firewall": {"stays", "may_switch"}, "fine-tune a small model on my data": {"stays", "allowed"},
                              "find bugs in my login code": {"stays", "allowed"}}.items():
             first = server.STORE.check(text)["topics"][0]
             self.assertIn(first.get("verdict") or first.get("outcome"), wanted, text)

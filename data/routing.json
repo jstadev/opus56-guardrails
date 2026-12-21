@@ -270,7 +270,7 @@
   "billed_before_output": false,
   "how_to_control": "ANTHROPIC_DEFAULT_OPUS_MODEL",
   "access_program": "Cyber Verification Program",
-  "notes": "You pin the model that answers, and Claude Code shows an unhandled cyber flag as a Usage Policy refusal.",
+  "notes": "You pin the model that answers, and Claude Code shows an unhandled cyber flag as a Usage Policy refusal; on Amazon Bedrock the program needs a data retention exemption.",
   "source_url": "https://code.claude.com/docs/en/model-config",
   "source_title": "Model configuration",
   "source_quote": "Flagged requests that fall back to Opus re-run on the version you set.",

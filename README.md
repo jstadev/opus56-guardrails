@@ -29,10 +29,26 @@ Independent project. Not made or approved by Anthropic.
 | `switches` | another cause of a model change: overload, plan, setting, retention, retirement |
 | `messages` | an error, banner or stop reason, with its meaning |
 | `models` | one safeguard fact about one model |
+| `prompts` | a test prompt with the documented outcome of its topic, most of them ordinary work |
+| `programs` | one fact about an access program, an appeal, a setting or an API field |
+| `timeline` | a dated change of a safeguard |
 
 Each table exists as `.json` and `.csv`. `schema/guardrail.schema.json` describes the main table.
 
-## Run it
+## Use it in one command
+
+| You use | Run this |
+|---|---|
+| Claude Code | `/plugin marketplace add jstadev/opus56-guardrails` then `/plugin install opus56-guardrails@opus56` |
+| Python | `uvx --from git+https://github.com/jstadev/opus56-guardrails opus56 check "find a bug in my login code"` |
+| Node | `npx github:jstadev/opus56-guardrails check "find a bug in my login code"` |
+| curl | `curl -s https://opus56.xyz/api/check -H 'Content-Type: application/json' -d '{"text": "find a bug in my login code"}'` |
+| Any MCP client | command `uvx`, arguments `--from git+https://github.com/jstadev/opus56-guardrails opus56-mcp` |
+| Files | `https://opus56.xyz/data/downgrades.json`, or `.csv` |
+
+`docs/quickstart.md` has an example for each row, and Docker.
+
+## Run your own copy
 
 Python 3.10 or later. Nothing to install.
 
@@ -52,10 +68,13 @@ for row in guardrails.find(rows, ["prompt", "injection"]):
     print(row["title"], row["source_url"])
 ```
 
-```sh
-python3 guardrails.py find cyber --opus-only
-curl -s https://opus56.xyz/api/check -H 'Content-Type: application/json' -d '{"text": "find a bug in my login code"}'
-curl -s 'https://opus56.xyz/api/downgrades?verdict=switches&refusal_category=cyber'
+After `pip install`, the first line is `from opus56_guardrails import guardrails`.
+
+```js
+import { check, handleRefusal } from "opus56-guardrails";
+
+const { topics } = await check("find a bug in my login code");
+const result = await handleRefusal(response);   // a Messages API response
 ```
 
 | Endpoint | Answer |
@@ -78,18 +97,14 @@ curl -s 'https://opus56.xyz/api/downgrades?verdict=switches&refusal_category=cyb
 ## Limits
 
 - The dataset describes public pages on the `retrieved` date. The rules can change after it.
+- `prompts` has no cybersecurity or biology part. `downgrades` holds the documented examples for these areas.
 - It holds no method to pass a safeguard. Such a contribution is declined.
-- Where two sources disagree, both rows stay.
+- Where two sources disagree, both rows stay. `CONTRADICTIONS.md` lists the known cases.
 
 ## Contribute
 
-Edit a file in `raw/`, then run:
-
-```sh
-python3 tools/build.py build && python3 tools/extra.py build
-python3 -m unittest discover -s tests && python3 -m unittest discover -s examples
-```
+Corrections and new rows are welcome: see `CONTRIBUTING.md`. `docs/data-dictionary.md` explains each column. Report a security problem as `SECURITY.md` says.
 
 ## License
 
-MIT for the code and the descriptions. Quotes belong to the owners of the linked pages. The fonts use the SIL Open Font License 1.1.
+MIT for the code and the data. `NOTICE.md` covers the quotes, the fonts and the trademarks.

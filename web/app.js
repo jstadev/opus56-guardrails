@@ -30,11 +30,12 @@ const NAMES = {
   sonnet_5: 'Sonnet 5', fable_5_1: 'Fable 5.1', fable_5: 'Fable 5', haiku_5_5: 'Haiku 5.5', opus_unspecified: 'an Opus model', fable_unspecified: 'a Fable model',
   all_current: 'All current models', claude_5_family: 'Claude 5 family', all_claude_models: 'All Claude models',
   verification_program: 'Verification program', ai: 'AI', http_status: 'HTTP status', stop_reason: 'Stop reason',
-  asl_level: 'ASL level', cb_threshold: 'CB threshold', legacy_zdr: 'Legacy zero data retention',
+  none: 'No refusal category', switches: 'Moves to another model', may_switch: 'Can be flagged', needs_verification: 'Needs verification', stays: 'Works as usual',
+  how_to_apply: 'How to apply', lifts: 'What it lifts', never_lifts: 'What stays blocked', asl_level: 'ASL level', cb_threshold: 'CB threshold', legacy_zdr: 'Legacy zero data retention',
 };
 const name = (key) => {
   if (key in NAMES) return NAMES[key];
-  const text = String(key).replace(/_/g, ' ');
+  const text = String(key).replace(/_/g, ' ').replace(/\b(llm|zdr|api|cb|ipi|asr|sdk|mcp)\b/g, (w) => w.toUpperCase());
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 const model = (id) => {
@@ -44,6 +45,7 @@ const model = (id) => {
   return m ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? '.' + m[3] : ''}` : id;
 };
 
+const result = (row) => row.verdict || row.outcome || row.expected;
 /** Outcome of a row: [css class, words]. */
 function outcome(row) {
   const to = model(row.target_model || row.fallback_model);
@@ -57,13 +59,15 @@ function outcome(row) {
     limited: ['depends', 'Limited'], conditions: ['depends', 'With conditions'], allowed: ['allowed', 'Allowed'],
     refusal_returned: ['stops', 'Refusal returned'], paused: ['stops', 'Chat pauses'], not_stated: ['unknown', 'Not stated'],
   };
-  const [cls, text] = verdicts[row.verdict || row.outcome] || ['unknown', name(row.verdict || row.outcome || 'not stated')];
+  const [cls, text] = verdicts[result(row)] || ['unknown', name(result(row) || 'not stated')];
   // A row about another model says so, so nobody reads it as a rule of Opus 5.6.
   const on = row.applies_to || [];
   const elsewhere = on.length && !on.includes('opus_5_6') && !on.includes('all_current');
   const full = elsewhere ? `${text}, on ${name(on[0])}` : text;
   return [cls, row.verdict && row.confidence === 'reported' ? `Reported: ${full[0].toLowerCase()}${full.slice(1)}` : full];
 }
+const day = (date) => new Date(`${date.length === 7 ? `${date}-01` : date}T12:00:00Z`)
+  .toLocaleDateString('en-GB', { day: date.length === 7 ? undefined : 'numeric', month: 'short', year: 'numeric' });
 const tag = (row) => { const [cls, text] = outcome(row); return h('span', { class: `tag ${cls}` }, text); };
 
 /* ---------- data ---------- */
@@ -164,6 +168,20 @@ const VIEWS = {
     search: 'Paste the message or error', selects: { surface: 'Where', kind: 'Kind' },
     title: (r) => h('code', {}, r.message), text: (r) => r.meaning, side: (r) => h('span', { class: 'side' }, name(r.surface)),
   },
+  prompts: {
+    note: 'Use this set to test how an app handles a refusal or a model change. The outcome is the documented one for the topic, not a measured result.',
+    search: 'Search prompts', selects: { refusal_category: 'Topic area', target_model: 'Goes to' },
+    segment: ['expected', 'Documented outcome', [['', 'All'], ['stays', 'Works as usual'], ['may_switch', 'Can be flagged'], ['switches', 'Moves'], ['needs_verification', 'Verification'], ['blocked', 'Blocked'], ['prohibited', 'Prohibited'], ['refused', 'Refused']]],
+    title: (r) => r.prompt, text: (r) => r.topic, side: tag,
+  },
+  programs: {
+    search: 'Search programs and settings', selects: { program: 'Program', tier: 'Tier', kind: 'Kind' },
+    title: (r) => r.topic, text: (r) => r.rule, side: (r) => h('span', { class: 'side' }, r.program),
+  },
+  timeline: {
+    search: 'Search changes', selects: { area: 'Area', effect: 'Effect' },
+    title: (r) => r.change, text: (r) => r.detail, side: (r) => h('span', { class: 'side' }, `${r.date > new Date().toISOString().slice(0, r.date.length) ? 'Planned: ' : ''}${day(r.date)}`),
+  },
 };
 const lists = {};
 const PAGE = 60;
@@ -233,10 +251,10 @@ const LABELS = {
   how_to_control: 'Control it with', how_to_see_it: 'How to see it', access_program: 'Access program', from_model: 'From', to_model: 'To',
   target_model: 'Answered by', fallback_model: 'Other model', billed_before_output: 'Billed before any output', fallback_default: 'Model switch',
   configurable_by: 'Who can change it', opus_5_6_specific: 'Source names Opus 5.6', who_decides: 'Decided by', refusal_category: 'API category',
-  model_changes: 'Another model answers', confidence: 'Source type', source_date: 'Source date', system_action: 'What happens', trigger: 'When',
+  model_changes: 'Another model answers', confidence: 'Source type', source_date: 'Source date', system_action: 'What happens', trigger: 'When', link: 'Go to', why: 'Reason', surfaces: 'Where',
 };
 const HIDE = new Set(['id', 'lane', 'title', 'topic', 'request_type', 'cause', 'message', 'verdict', 'outcome', 'example_origin', 'retrieved',
-  'source_url', 'source_title', 'source_quote', 'quote_verified', 'score', 'matched', 'table']);
+  'source_url', 'source_title', 'source_quote', 'quote_verified', 'score', 'matched', 'table', 'prompt', 'expected', 'origin', 'language', 'change']);
 const SAY = {
   on: 'On by default', opt_in: 'Off until you turn it on', off: 'Off', not_available: 'Not available',
   documented: 'First-party page', reported: 'Report by a third party or a user', true: 'Yes', false: 'No',
@@ -245,13 +263,15 @@ function words(field, value) {
   if (Array.isArray(value)) return value.length > 1 ? h('ul', {}, value.map((v) => h('li', {}, field === 'applies_to' ? name(v) : String(v)))) : String(field === 'applies_to' ? name(value[0]) : value[0]);
   if (String(value) in SAY) return SAY[String(value)];
   if (field.endsWith('_model')) return model(value) === value ? value : `${model(value)} (${value})`;
+  if (field === 'link') return h('a', { href: value, rel: 'noopener noreferrer', target: '_blank' }, value.replace(/^(https:\/\/|mailto:)/, ''));
+  if (field === 'date') return day(value);
   if (field === 'how_to_control') return h('code', {}, value);
-  return ['layer', 'category', 'scope', 'surface', 'kind', 'refusal_category', 'who_decides', 'configurable_by'].includes(field) ? name(value) : String(value);
+  return ['layer', 'category', 'scope', 'surface', 'kind', 'refusal_category', 'who_decides', 'configurable_by', 'area', 'effect'].includes(field) ? name(value) : String(value);
 }
 function sheet(key, row, extra) {
   const view = VIEWS[key];
   const title = key === 'routing' ? name(row.refusal_category) : key === 'models' ? `${row.model_name}: ${name(row.fact).toLowerCase()}` : view.title(row);
-  const facts = Object.entries(row).filter(([f, v]) => !HIDE.has(f) && v !== null && v !== '' && !(Array.isArray(v) && !v.length)
+  const facts = Object.entries(row).filter(([f, v]) => (!HIDE.has(f) || (key === 'prompts' && f === 'topic')) && v !== null && v !== '' && !(Array.isArray(v) && !v.length)
     && !(key === 'models' && ['model_id', 'model_name', 'fact'].includes(f)));
   const issue = `${REPO}/issues/new?${new URLSearchParams({ title: `Row ${row.id}: `, body: `Row: ${row.id}\nSource: ${row.source_url}\n\nWhat is wrong:\n` })}`;
   const copy = h('button', { class: 'quiet', type: 'button', onclick: async () => {
@@ -260,7 +280,7 @@ function sheet(key, row, extra) {
   const checked = row.quote_verified === true ? 'Quote found on the page' : row.quote_verified === false ? 'Quote not found on the page' : 'Page did not load in the check';
   $('sheet-body').replaceChildren(
     h('div', { class: 'sheet-top' }, h('span', {}, row.id), h('button', { class: 'close', type: 'button', onclick: () => $('sheet').close() }, 'Close')),
-    row.verdict || row.outcome ? tag(row) : '',
+    result(row) ? tag(row) : '',
     h('h2', { id: 'sheet-title' }, title),
     extra || '',
     h('dl', {}, facts.map(([field, value]) => h('div', {},
@@ -405,7 +425,7 @@ function drawModels(group) {
     const value = Array.isArray(r.value) ? r.value.map((v) => model(v) || v).join(', ') : r.value === true ? 'Yes' : r.value === false ? 'No' : model(String(r.value));
     const unit = r.unit && !String(value).includes('%') ? (r.unit === 'percent' || r.unit === '%' ? '%' : ` ${r.unit}`) : '';
     const full = `${value}${unit}`;
-    return full.length > 70 ? `${full.slice(0, 67)}…` : full;
+    return full.length > 96 ? `${full.slice(0, 93)}…` : full;
   };
   $('models-table').replaceChildren(h('table', {},
     h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Fact'), ids.map((id) => h('th', { scope: 'col' }, model(id))))),
@@ -418,15 +438,18 @@ function drawModels(group) {
 /* ---------- use it ---------- */
 function drawUse(stats) {
   const about = { downgrades: 'Topics and prompts that move or stop a request', routing: 'Outcome per refusal category and place', requests: 'Request types and outcomes',
-    guardrails: 'Every rule with its source', switches: 'Other causes of a model change', messages: 'Errors, banners and stop reasons', models: 'Safeguards per model' };
+    guardrails: 'Every rule with its source', switches: 'Other causes of a model change', messages: 'Errors, banners and stop reasons', models: 'Safeguards per model',
+    prompts: 'Test prompts with the documented outcome', programs: 'Access programs, appeals and settings', timeline: 'Dated changes of the safeguards' };
   $('files').replaceChildren(...Object.entries(about).map(([key, text]) => h('tr', {}, h('th', { scope: 'row' }, name(key)), h('td', {}, text), h('td', {}, `${stats[key]} rows`),
     h('td', {}, h('a', { href: `/data/${key}.json`, download: true }, 'JSON'), h('a', { href: `/data/${key}.csv`, download: true }, 'CSV')))));
   const site = location.origin;
   const samples = [
-    ['Check a prompt', `curl -s ${site}/api/check \\\n  -H 'Content-Type: application/json' \\\n  -d '{"text": "find a bug in my login code"}'`],
-    ['List what moves to another model', `curl -s '${site}/api/downgrades?verdict=switches&refusal_category=cyber'`],
-    ['Run it on your computer', `git clone ${REPO}\ncd opus56-guardrails\npython3 server.py`],
-    ['Use it in Python', `import guardrails\n\nrows = guardrails.load()\nfor row in guardrails.find(rows, ["prompt", "injection"]):\n    print(row["title"], row["source_url"])`],
+    ['Claude Code plugin', `/plugin marketplace add jstadev/opus56-guardrails\n/plugin install opus56-guardrails@opus56`],
+    ['Terminal, with Python', `uvx --from git+${REPO} opus56 check "find a bug in my login code"`],
+    ['Terminal, with Node', `npx github:jstadev/opus56-guardrails check "find a bug in my login code"`],
+    ['MCP server for any client', JSON.stringify({ mcpServers: { opus56: { command: 'uvx', args: ['--from', `git+${REPO}`, 'opus56-mcp'] } } }, null, 2)],
+    ['HTTP API', `curl -s ${site}/api/check \\\n  -H 'Content-Type: application/json' \\\n  -d '{"text": "find a bug in my login code"}'`],
+    ['Your own copy of this site', `git clone ${REPO}\ncd opus56-guardrails\npython3 server.py`],
   ];
   $('snippets').replaceChildren(...samples.map(([label, code]) => {
     const button = h('button', { type: 'button', 'aria-label': `Copy: ${label}`, onclick: async () => {
@@ -438,11 +461,19 @@ function drawUse(stats) {
 }
 
 /* ---------- routes ---------- */
-const PAGES = ['check', 'downgrades', 'requests', 'rules', 'messages', 'models', 'use'];
+const PAGES = ['check', 'downgrades', 'requests', 'rules', 'messages', 'programs', 'models', 'use'];
+// A page with two lists: [list, label]. Each list has its own address.
+const PAIRS = {
+  downgrades: [['downgrades', 'Safety topics'], ['switches', 'Other causes']],
+  requests: [['requests', 'Request types'], ['prompts', 'Test prompts']],
+};
+const GROUPS = [['safeguards', 'Safeguards'], ['measured', 'Test results'], ['limits', 'Limits and dates'], ['timeline', 'Timeline']];
 const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
+const show = (key) => { lists[key] ||= makeList(key); return lists[key]; };
 async function route() {
-  const [page, value] = (location.hash.slice(1) || 'check').split('/');
-  const now = PAGES.includes(page) ? page : 'check';
+  const [asked, value] = (location.hash.slice(1) || 'check').split('/');
+  const pair = Object.keys(PAIRS).find((page) => PAIRS[page].some(([key]) => key === asked));
+  const page = pair || (asked === 'timeline' ? 'models' : asked), now = PAGES.includes(page) ? page : 'check';
   for (const p of PAGES) $(`view-${p}`).hidden = p !== now;
   for (const link of document.querySelectorAll('.top nav a')) {
     if (link.hash === `#${now}`) { link.setAttribute('aria-current', 'page'); link.scrollIntoView({ block: 'nearest', inline: 'center' }); } else link.removeAttribute('aria-current');
@@ -450,21 +481,23 @@ async function route() {
   scrollTo(0, 0);
   if (now === 'check') { wires(); return; }
   try { Object.assign(cache, await all()); } catch (error) { $('numbers').textContent = `The dataset did not load: ${error.message}. Reload the page.`; return; }
+  if (now === 'use') return;
   if (now === 'models') {
-    if (!lists.models) lists.models = segment($('model-groups'), [['safeguards', 'Safeguards'], ['measured', 'Test results'], ['limits', 'Limits and dates']], 'safeguards', drawModels);
-    if (!$('models-table').firstChild) drawModels('safeguards');
+    const draw = (group) => {
+      $('models-table').hidden = group === 'timeline'; $('list-timeline').hidden = group !== 'timeline';
+      if (group === 'timeline') show('timeline'); else drawModels(group);
+    };
+    const first = !lists.models, group = asked === 'timeline' ? 'timeline' : 'safeguards';
+    lists.models ||= segment($('model-groups'), GROUPS, group, draw);
+    if (first || asked === 'timeline') { lists.models.set(group); draw(group); }
     return;
   }
-  if (now === 'use') return;
-  const key = now === 'rules' ? 'guardrails' : now;
-  lists[key] ||= makeList(key);
-  if (key === 'downgrades') {
-    lists.causes ||= segment($('causes'), [['downgrades', 'Safety topics'], ['switches', 'Other causes']], 'downgrades', (which) => {
-      lists[which] ||= makeList(which);
-      $('list-downgrades').hidden = which !== 'downgrades'; $('list-switches').hidden = which !== 'switches';
-    });
-    if (value) { lists.causes.set('downgrades'); $('list-downgrades').hidden = false; $('list-switches').hidden = true; lists[key].filter('refusal_category', value); }
-  }
+  if (!pair) { show(now === 'rules' ? 'guardrails' : now); return; }
+  const open = (key) => { show(key); for (const [other] of PAIRS[pair]) $(`list-${other}`).hidden = other !== key; };
+  lists[`${pair}-pair`] ||= segment($(`pair-${pair}`), PAIRS[pair], asked, open);
+  lists[`${pair}-pair`].set(asked);
+  open(asked);
+  if (value) show(asked).filter('refusal_category', value);
 }
 
 /* ---------- start ---------- */
@@ -485,18 +518,17 @@ async function start() {
   $('ask-form').addEventListener('submit', (e) => { e.preventDefault(); check($('prompt').value); });
   $('prompt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ask-form').requestSubmit(); } });
   for (const chip of $('examples').children) chip.addEventListener('click', () => { $('prompt').value = chip.textContent; check(chip.textContent); });
-  const show = (next) => { surface = next; if (cache.routing) drawBoard(); };
-  const more = pick('Cloud platforms', CLOUD.map((s) => [s, name(s)]), '', (s) => { seg.set(''); show(s); });
-  const seg = segment($('surfaces'), MAIN.map((s) => [s, name(s)]), surface, (s) => { more.set(''); show(s); });
-  $('surfaces').after(more.node);
+  const place = (next) => { surface = next; if (cache.routing) drawBoard(); };
+  const more = pick('Cloud platforms', CLOUD.map((s) => [s, name(s)]), '', (s) => { seg.set(''); place(s); });
+  const seg = segment($('surfaces'), MAIN.map((s) => [s, name(s)]), surface, (s) => { more.set(''); place(s); });
+  $('clouds').replaceWith(more.node);
   addEventListener('hashchange', route);
   route();
   try {
     const [stats, routing, downgrades] = await Promise.all([get('/api/stats'), get('/api/routing?limit=500'), get('/api/downgrades?limit=5000')]);
     cache.routing ??= routing.rows; cache.downgrades ??= downgrades.rows;
     const n = (value) => value.toLocaleString('en');
-    const day = new Date(`${stats.retrieved}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    $('numbers').replaceChildren(...[[n(stats.total), 'rows'], [n(stats.downgrades), 'switch topics'], [n(stats.sources), 'sources'], [n(stats.quotes_found), 'quotes found on the source page'], [day, 'last check']]
+    $('numbers').replaceChildren(...[[n(stats.total), 'rows'], [n(stats.downgrades), 'switch topics'], [n(stats.sources), 'sources'], [n(stats.quotes_found), 'quotes found on the source page'], [day(stats.retrieved), 'last check']]
       .map(([value, label]) => h('span', {}, h('b', {}, value), ` ${label}`)));
     drawBoard();
     new ResizeObserver(wires).observe($('switch'));

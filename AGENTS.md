@@ -10,7 +10,7 @@ An open dataset of the documented guardrails of Claude Opus 5.6, a web app and a
 ## Run and test
 
 - Run: `python3 server.py`, then open http://127.0.0.1:8056.
-- Test: `python3 -m unittest discover -s tests && python3 -m unittest discover -s examples`.
+- Test: `python3 -m unittest discover -s tests && python3 -m unittest discover -s examples && node --test js/test.mjs`.
 - Build the data: `python3 tools/build.py build && python3 tools/extra.py build`.
 - Check each quote on its page: replace `build` with `verify`. It needs network access and `pdftotext`.
 
@@ -20,7 +20,7 @@ The owner releases to https://opus56.xyz. Staging gets the build first.
 
 ## Secrets
 
-The project has no secrets and reads no key. `PORT` and `HOST` are the only variables.
+The server, the CLI and the MCP server read no key. Only `examples/fallback_request.*` reads `ANTHROPIC_API_KEY`.
 
 ## Rules
 
@@ -28,10 +28,12 @@ The project has no secrets and reads no key. `PORT` and `HOST` are the only vari
 - Never add a method that passes a safeguard, or operational detail of a harmful act.
 - Never add an example sentence for sexual or child-safety topics. The build removes it.
 - Edit `raw/`, never `data/`. The build writes `data/`.
+- `js/index.mjs` ranks exactly like `server.py`. Change both together; the parity test compares them.
 - Keep the server free of dependencies. It stores no prompt and writes no access log.
 
 ## Where things are
 
 - `raw/`: source rows. `data/`: built tables. `schema/`: row format.
 - `tools/`: build and quote check. `guardrails.py`: Python library and CLI.
+- `opus56.py`: command line. `mcp_server.py`: MCP server. `js/`: JavaScript package. `plugin/` and `.claude-plugin/`: Claude Code plugin.
 - `server.py`: web app and API. `web/`: the page. `examples/`: code to copy. `tests/`: tests.
