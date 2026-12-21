@@ -195,12 +195,20 @@ def only(rows, params, keys):
 
 def query(name, params):
     """Return the rows for one list endpoint."""
+    text = params.get("q", "").lower()
+    if len(text) > MAX_TEXT:
+        raise BadRequest(f"q must be {MAX_TEXT} characters or fewer")
+    words = list(dict.fromkeys(text.split()))  # each word once: a repeated word costs time and finds nothing new
     rows = only(STORE.tables[name], params, FILTERS[name])
     if name == "guardrails":
-        return guardrails.find(rows, params.get("q", "").split(), opus_only=params.get("opus_only") == "true",
+        return guardrails.find(rows, words, opus_only=params.get("opus_only") == "true",
                                verified=params.get("verified") == "true")
-    words = params.get("q", "").lower().split()
-    return [r for r in rows if all(w in json.dumps(r, ensure_ascii=False).lower() for w in words)]
+    return [r for r in rows if holds(r, words)] if words else rows
+
+
+def holds(row, words):
+    text = json.dumps(row, ensure_ascii=False).lower()
+    return all(word in text for word in words)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -223,6 +231,9 @@ class Handler(BaseHTTPRequestHandler):
             body = zipped(body) if len(body) > 200_000 else gzip.compress(body, 5)
             headers["Content-Encoding"] = "gzip"
         headers["Vary"] = "Accept-Encoding"
+        # Only POST reads its body. An unread body would run as the next request on a connection that the proxy shares.
+        if "Transfer-Encoding" in self.headers or self.command != "POST" and self.headers.get("Content-Length", "0") != "0":
+            headers["Connection"] = "close"
         self.send_response(status)
         for key, value in headers.items():
             self.send_header(key, value)
@@ -237,7 +248,10 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection = True
 
     def do_GET(self):
-        url = urlsplit(self.path)
+        try:
+            url = urlsplit(self.path)
+        except ValueError:
+            return self.fail(400, "bad address")
         params = {k: v[-1] for k, v in parse_qs(url.query).items()}
         api = {"Access-Control-Allow-Origin": "*"}
         try:
@@ -266,8 +280,12 @@ class Handler(BaseHTTPRequestHandler):
         except BadRequest as error:
             return self.fail(400, str(error))
         base, name = (DATA, url.path[6:]) if url.path.startswith("/data/") else (WEB, url.path.lstrip("/"))
-        path = (base / (name or "index.html")).resolve()
-        if path.suffix not in TYPES or not path.is_relative_to(base) or not path.is_file():
+        try:
+            path = (base / (name or "index.html")).resolve()
+            found = path.suffix in TYPES and path.is_relative_to(base) and path.is_file()
+        except (OSError, ValueError):  # a name that is too long, or a null byte
+            found = False
+        if not found:
             return self.fail(404, "not found")
         extra = {"Cache-Control": "public, max-age=31536000, immutable"} if path.suffix == ".woff2" else None
         return self.send(path.read_bytes(), TYPES[path.suffix], extra=extra)
@@ -275,14 +293,14 @@ class Handler(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_POST(self):
-        if urlsplit(self.path).path != "/api/check":
+        if self.path.partition("?")[0] != "/api/check":
             return self.fail(404, "not found")
         size = self.headers.get("Content-Length", "")
-        if not size.isdigit() or int(size) > MAX_BODY:
+        if not re.fullmatch("[0-9]{1,9}", size) or int(size) > MAX_BODY:
             return self.fail(413, f"send a JSON body of {MAX_BODY} bytes or fewer")
         try:
             text = json.loads(self.rfile.read(int(size)))["text"]
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, RecursionError):
             return self.fail(400, 'send JSON like {"text": "your prompt"}')
         if not isinstance(text, str) or not text.strip():
             return self.fail(400, "text must not be empty")
