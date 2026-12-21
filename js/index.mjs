@@ -112,11 +112,13 @@ const plain = (text) => text.toLowerCase().replace(/[‘’`]/g, "'").replace(/[
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** A regular expression for one message. <model>, {i}, [time], X% and numbers match any value; HTTP codes do not. */
-function pattern(message) {
+function pattern({ message, kind }) {
   // The first sentence is enough. The reset time differs for each reader.
   const text = plain(message).split(/\. (?=[a-z])/)[0].replace(/ resets .{1,25}$/, "");
-  // A short single word such as "model" occurs in any text. It counts only as the whole message.
-  if (!/_/.test(text) && (text.length < 12 || !text.includes(" "))) return null;
+  // A short single word such as "model" occurs in any text. It counts only as the whole message,
+  // or as an API value such as "refusal".
+  const value = (kind === "stop_reason" || kind === "category") && text !== "null";
+  if (!value && !/_/.test(text) && (text.length < 12 || !text.includes(" "))) return null;
   const body = text.split(/(<[^<>]+>|\{[^{}]+\}|\[(?:day|time)\]|\bx%|\b(?![45]\d\d\b)\d[\d.:]*(?:am|pm)?)/)
     .map((part, i) => (i % 2 ? (/^\d/.test(part) ? "\\d[\\d.:]*(?:am|pm)?" : ".{1,80}?") : escape(part))).join("");
   return new RegExp(`(?<![a-z0-9_])${body}(?![a-z0-9_])`);
@@ -295,7 +297,7 @@ export function createGuardrails({ tables, baseUrl, fetch: get = globalThis.fetc
 
     let best = null;
     for (const row of rows) {
-      const hit = pattern(row.message)?.exec(text);
+      const hit = pattern(row)?.exec(text);
       if (hit && (!best || hit[0].length > best.size)) best = { row, size: hit[0].length };
     }
     if (best) return { ...best.row, match: "pattern" };

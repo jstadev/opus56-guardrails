@@ -1,47 +1,47 @@
 {
- "rows": 2547,
+ "rows": 2690,
  "rejected": 4,
- "sources": 248,
- "opus_5_6_specific": 693,
+ "sources": 260,
+ "opus_5_6_specific": 703,
  "quote_verified": {
   "true": 1689,
-  "none": 858
+  "none": 1001
  },
  "by_lane": {
-  "api": 288,
+  "api": 395,
   "apirules": 96,
-  "aup": 437,
-  "product": 225,
+  "aup": 444,
+  "product": 229,
   "claudecode": 176,
   "constitution": 172,
   "fallback": 61,
-  "rsp": 269,
-  "press": 52,
+  "rsp": 291,
+  "press": 55,
   "platform": 142,
   "sysprompt": 126,
   "systemcard": 503
  },
  "by_layer": {
-  "api": 282,
-  "classifier": 239,
-  "governance": 593,
-  "model_behavior": 227,
-  "evaluation": 317,
-  "product": 429,
-  "usage_policy": 320,
+  "api": 305,
+  "classifier": 241,
+  "governance": 656,
+  "model_behavior": 229,
+  "evaluation": 331,
+  "product": 467,
+  "usage_policy": 321,
   "system_prompt": 140
  },
  "by_confidence": {
-  "documented": 2539,
-  "reported": 8
+  "documented": 2680,
+  "reported": 10
  },
  "by_scope": {
-  "opus_5_6": 534,
-  "claude_api": 366,
-  "all_claude_models": 720,
-  "other": 292,
-  "claude_apps": 310,
-  "claude_5_family": 95,
+  "opus_5_6": 542,
+  "claude_api": 463,
+  "all_claude_models": 734,
+  "other": 312,
+  "claude_apps": 312,
+  "claude_5_family": 97,
   "claude_code": 230
  }
 }

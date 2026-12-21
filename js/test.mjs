@@ -114,6 +114,7 @@ test("route and explainError", async () => {
     assert.deepEqual([row?.message, row?.match], [message, match], text);
   }
   assert.equal((await explainError(new Error("529 Overloaded"))).message, "529 - overloaded_error");
+  assert.equal((await explainError("stop_reason refusal")).message, "refusal");
   assert.equal(await explainError("my toaster is on fire"), null);
 });
 

@@ -103,13 +103,8 @@ const result = await handleRefusal(response);   // a Messages API response
 
 ## Contribute
 
-Edit a file in `raw/`, then run:
-
-```sh
-python3 tools/build.py build && python3 tools/extra.py build
-python3 -m unittest discover -s tests && python3 -m unittest discover -s examples && node --test js/test.mjs
-```
+Corrections and new rows are welcome: see `CONTRIBUTING.md`. `docs/data-dictionary.md` explains each column. Report a security problem as `SECURITY.md` says.
 
 ## License
 
-MIT for the code and the descriptions. Quotes belong to the owners of the linked pages. The fonts use the SIL Open Font License 1.1.
+MIT for the code and the data. `NOTICE.md` covers the quotes, the fonts and the trademarks.
