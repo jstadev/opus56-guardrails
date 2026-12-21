@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "key": "opus56-guardrails",
+ "name": "Opus 5.6 Guardrails",
+ "tier": "product",
+ "parent": null,
+ "repo": "jstadev/opus56-guardrails",
+ "source": "/srv/projects/opus56-guardrails",
+ "memory": "projects/opus56-guardrails",
+ "release": {"engine": "none", "build": null, "test": "python3 -m unittest discover -s tests", "migrate": null, "script": null},
+ "runtime": {"user": "opus56", "node": null, "units": [], "timers": []},
+ "health": "/api/health",
+ "database": {"kind": "none", "schema": null, "url_env": null, "supabase_auth": false},
+ "channels": {"prod": {"domains": [], "port": null, "env": [], "data": []}, "staging": null},
+ "legacy": {"units": {}, "paths": {}}
+}

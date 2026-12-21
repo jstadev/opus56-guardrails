@@ -1,0 +1,10 @@
+raw/_verify.json
+raw/extra/_verify.json
+raw/extra/*.md
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.pem
+*.key

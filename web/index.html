@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opus 5.6 Guardrails: what is blocked and what moves to another model</title>
+<meta name="description" content="Open dataset of the documented guardrails of Claude Opus 5.6. Check a prompt idea, see which requests move to another model, and read the source of each rule.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#check"><img src="mark.svg" alt="" width="24" height="24"><span>Opus 5.6 Guardrails</span></a>
+  <nav aria-label="Sections">
+    <a href="#check">Check</a>
+    <a href="#downgrades">Model switches</a>
+    <a href="#requests">Requests</a>
+    <a href="#rules">Rules</a>
+    <a href="#messages">Errors</a>
+    <a href="#models">Models</a>
+    <a href="#use">Use it</a>
+  </nav>
+  <div class="tools">
+    <a class="quiet" href="https://github.com/jstadev/opus56-guardrails">GitHub</a>
+    <button class="quiet" id="theme" type="button" aria-label="Switch to the dark theme">Dark</button>
+  </div>
+</header>
+<p class="numbers" id="numbers" role="status">Loading the dataset</p>
+
+<main id="main" tabindex="-1">
+  <section id="view-check" class="view" aria-labelledby="h-check">
+    <div class="ask">
+      <h1 id="h-check">See what Claude Opus 5.6 blocks, and what moves to another model</h1>
+      <form id="ask-form" autocomplete="off">
+        <label class="sr" for="prompt">Describe your prompt</label>
+        <textarea id="prompt" name="text" rows="1" maxlength="2000" placeholder="Describe your prompt" aria-describedby="check-error"></textarea>
+        <button type="submit">Check</button>
+      </form>
+      <p class="error" id="check-error" role="alert" hidden></p>
+      <div class="chips" id="examples" aria-label="Examples"></div>
+    </div>
+    <div id="answer" aria-live="polite" hidden></div>
+    <section class="board" aria-labelledby="h-board">
+      <div class="board-head">
+        <h2 id="h-board">Where a flagged request goes</h2>
+        <div class="seg" id="surfaces" role="group" aria-label="Where you use Claude"></div>
+      </div>
+      <div class="switch" id="switch"></div>
+    </section>
+  </section>
+
+  <section id="view-downgrades" class="view" aria-labelledby="h-downgrades" hidden>
+    <div class="board-head">
+      <h1 id="h-downgrades">Topics and prompts that move you to another model</h1>
+      <div class="seg" id="causes" role="group" aria-label="Cause"></div>
+    </div>
+    <div id="list-downgrades"></div>
+    <div id="list-switches" hidden></div>
+  </section>
+  <section id="view-requests" class="view" aria-labelledby="h-requests" hidden>
+    <h1 id="h-requests">Request types and their outcome</h1>
+    <div id="list-requests"></div>
+  </section>
+  <section id="view-rules" class="view" aria-labelledby="h-rules" hidden>
+    <h1 id="h-rules">Every documented rule, with its source</h1>
+    <div id="list-guardrails"></div>
+  </section>
+  <section id="view-messages" class="view" aria-labelledby="h-messages" hidden>
+    <h1 id="h-messages">Find the message you received</h1>
+    <div id="list-messages"></div>
+  </section>
+
+  <section id="view-models" class="view" aria-labelledby="h-models" hidden>
+    <h1 id="h-models">Safeguards compared by model</h1>
+    <div class="seg" id="model-groups" role="group" aria-label="Fact group"></div>
+    <div class="scroll" id="models-table" tabindex="0" role="region" aria-label="Model comparison table"></div>
+  </section>
+
+  <section id="view-use" class="view use" aria-labelledby="h-use" hidden>
+    <h1 id="h-use">Use the dataset in your project</h1>
+    <h2>Download</h2>
+    <div class="scroll"><table class="files"><tbody id="files"></tbody></table></div>
+    <h2>Call the API</h2>
+    <p>The API needs no key and answers requests from any site.</p>
+    <div id="snippets"></div>
+    <h2>How each row is checked</h2>
+    <p>Each row carries a source link and a short quote. A script opens the link again and searches for the quote. The row shows the result: found, not found, or page did not load.</p>
+    <p>A match on the Check page is a text match with documented rules. It does not predict the decision of the live classifiers. The text you type is not stored.</p>
+    <h2>Report a wrong row</h2>
+    <p>Open a row, then select "Report this row". GitHub opens with the row number filled in.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Independent open-source project. Not made or approved by Anthropic. Claude is a trademark of Anthropic.</p>
+  <p><a href="https://github.com/jstadev/opus56-guardrails/blob/main/LICENSE">MIT license</a> <a href="https://github.com/jstadev/opus56-guardrails/issues">Issues</a></p>
+</footer>
+
+<dialog id="sheet" aria-labelledby="sheet-title"><div id="sheet-body"></div></dialog>
+<noscript><p class="noscript">This page needs JavaScript. The full dataset is at <a href="/data/guardrails.json">/data/guardrails.json</a>.</p></noscript>
+</body>
+</html>

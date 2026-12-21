@@ -1,0 +1,22 @@
+[
+ {
+  "file": "aup.jsonl",
+  "line": 144,
+  "reason": "duplicate"
+ },
+ {
+  "file": "aup.jsonl",
+  "line": 145,
+  "reason": "duplicate"
+ },
+ {
+  "file": "aup.jsonl",
+  "line": 146,
+  "reason": "duplicate"
+ },
+ {
+  "file": "aup.jsonl",
+  "line": 147,
+  "reason": "duplicate"
+ }
+]

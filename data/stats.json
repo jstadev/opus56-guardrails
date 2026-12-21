@@ -1,0 +1,47 @@
+{
+ "rows": 1619,
+ "rejected": 4,
+ "sources": 200,
+ "opus_5_6_specific": 479,
+ "quote_verified": {
+  "true": 1393,
+  "none": 226
+ },
+ "by_lane": {
+  "api": 125,
+  "apirules": 96,
+  "aup": 298,
+  "claudecode": 176,
+  "constitution": 87,
+  "fallback": 61,
+  "rsp": 112,
+  "product": 114,
+  "platform": 142,
+  "press": 32,
+  "sysprompt": 101,
+  "systemcard": 275
+ },
+ "by_layer": {
+  "api": 212,
+  "system_prompt": 106,
+  "classifier": 193,
+  "governance": 224,
+  "usage_policy": 258,
+  "model_behavior": 125,
+  "evaluation": 178,
+  "product": 323
+ },
+ "by_confidence": {
+  "documented": 1614,
+  "reported": 5
+ },
+ "by_scope": {
+  "opus_5_6": 349,
+  "claude_api": 212,
+  "all_claude_models": 416,
+  "other": 180,
+  "claude_apps": 208,
+  "claude_5_family": 43,
+  "claude_code": 211
+ }
+}

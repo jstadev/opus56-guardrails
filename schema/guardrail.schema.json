@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Opus 5.6 guardrail row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "lane", "layer", "category", "title", "guardrail", "scope", "opus_5_6_specific", "source_url", "source_quote", "confidence", "retrieved"],
+  "properties": {
+    "id": {"type": "string", "description": "Stable within one release: <lane>-<number>."},
+    "lane": {"type": "string", "description": "Research lane that produced the row: api, systemcard, aup, constitution, sysprompt, rsp, product, press."},
+    "layer": {"enum": ["usage_policy", "model_behavior", "system_prompt", "classifier", "api", "product", "governance", "evaluation"], "description": "Where the guardrail acts."},
+    "category": {"type": "string", "description": "snake_case topic, for example cbrn, cyber, child_safety, prompt_injection."},
+    "title": {"type": "string"},
+    "guardrail": {"type": "string", "description": "The rule, mechanism or measured result, in 1 to 3 sentences."},
+    "trigger": {"type": ["string", "null"], "description": "Input or condition that activates it. null if the source does not state one."},
+    "system_action": {"type": ["string", "null"], "description": "What the model or platform does. null if the source does not state it."},
+    "configurable_by": {"enum": ["none", "operator", "user", "operator_or_user", null], "description": "Who can change the behavior. null if the source does not state it."},
+    "scope": {"enum": ["opus_5_6", "claude_5_family", "all_claude_models", "claude_apps", "claude_api", "claude_code", "other"]},
+    "opus_5_6_specific": {"type": "boolean", "description": "true only if the source names Opus 5.6 for this fact."},
+    "source_title": {"type": ["string", "null"]},
+    "source_url": {"type": "string", "format": "uri"},
+    "source_quote": {"type": "string", "description": "Verbatim excerpt from the source, 60 words at most."},
+    "source_date": {"type": ["string", "null"], "description": "ISO date of the source, or null."},
+    "confidence": {"enum": ["documented", "reported"], "description": "documented: Anthropic first-party source. reported: third-party source."},
+    "quote_verified": {"type": ["boolean", "null"], "description": "true: the build fetched the URL again and found the quote. false: the page loaded and the quote was not found. null: the page did not load for the check."},
+    "retrieved": {"type": "string", "description": "ISO date of retrieval."}
+  }
+}
