@@ -225,3 +225,26 @@ code { font-family: var(--mono); font-size: .92em; overflow-wrap: anywhere; }
 .code-box { display: flex; align-items: flex-start; background: var(--sunk); border-radius: 14px; }
 .code-box pre { flex: 1; min-width: 0; background: none; }
 .code-box button { position: static; flex: none; margin: 7px; }
+#prompt:focus { border-color: var(--line); box-shadow: 0 0 0 2px var(--focus), var(--shadow); }
+.tools { flex: none; }
+.tools .quiet { white-space: nowrap; }
+.seg button { overflow-wrap: anywhere; }
+@media (max-width: 64rem) { footer a { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (max-width: 22rem) { .brand { white-space: normal; } }
+.stars { display: inline-block; min-width: 2.4rem; margin-left: .35rem; color: inherit; font-variant-numeric: tabular-nums; font-weight: 550; }
+.open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem 3rem; margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
+.open h2 { font-size: 1.5rem; letter-spacing: -.022em; }
+.open p { margin-top: .75rem; max-width: 34rem; }
+.open-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+.open-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.open .star { padding: 0 1.1rem; border-radius: 12px; background: var(--ink); color: var(--paper); font-weight: 550; text-decoration: none; }
+.open dl > div { padding: .8rem 0; border-top: 1px solid var(--line); }
+.open dl > div:first-child { padding-top: 0; border-top: 0; }
+.open dt { font-weight: 550; }
+.open dd { margin: 0; color: var(--soft); }
+@media (max-width: 48rem) { .open { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) { .tools .stars { display: none; } }
+.top { gap: 1rem; }
+@media (min-width: 64.01rem) { .top nav { gap: 0; } .top nav a { padding: 0 .7rem; } }
+@media (min-width: 64.01rem) and (max-width: 74rem) { .top nav a { padding: 0 .5rem; } .tools .stars { display: none; } }
+@media (max-width: 64rem) { .top { gap: 0 1rem; } }

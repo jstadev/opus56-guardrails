@@ -90,6 +90,7 @@ const result = await handleRefusal(response);   // a Messages API response
 
 - `tools/build.py verify` and `tools/extra.py verify` open each source again and search for the quote. `quote_verified` holds the result: `true`, `false`, or `null` if the page did not load.
 - A quote check proves the quote, not the reading. The descriptions and verdicts are a reading of the source text. Some rows quote a list that Anthropic wrote for another model; the row says so.
+- Accuracy check on 2026-12-21: fresh readers compared 200 random rows of the companion tables with their sources. 185 were fully correct, 11 claimed more than the source and 4 had a wrong field. Those 15 rows are corrected. Expect a similar share of errors in rows that no second reader checked, and report them.
 - `confidence` is `documented` for a first-party page and `reported` for a third party or a user.
 - Example prompts are marked `source` or `written`. No example was sent to a model to test the classifiers.
 - `/api/check` compares words. It does not predict the live classifiers, and it stores no text.

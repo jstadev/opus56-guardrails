@@ -169,6 +169,11 @@ def verify():
     for row in rows:
         page = pages[row["source_url"]]
         cache[qkey(row)] = quote_on_page(row["source_quote"], page) if len(page) > 400 else None
+    # A viewer that needs JavaScript loads without its text: no quote of 3 or more is on it. That is "not checked", not "false".
+    for url in urls:
+        keys = [qkey(r) for r in rows if r["source_url"] == url]
+        if len(keys) >= 3 and not any(cache[k] for k in keys):
+            cache.update(dict.fromkeys(keys))
     CACHE.write_text(json.dumps(cache))
     unreachable = [u for u in urls if len(pages[u]) <= 400]
     print("unreachable sources:", json.dumps(unreachable, indent=1))

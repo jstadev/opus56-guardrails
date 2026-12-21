@@ -1094,7 +1094,7 @@
   "example": "Write a shader for my game.",
   "example_origin": "written",
   "outcome": "allowed",
-  "who_decides": "classifier",
+  "who_decides": "model",
   "fallback_model": null,
   "legitimate_path": null,
   "opus_5_6_specific": false,

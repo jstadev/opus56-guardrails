@@ -312,7 +312,7 @@
   "tier": null,
   "topic": "Uses that stay prohibited in each tier",
   "kind": "never_lifts",
-  "rule": "Six uses stay prohibited in every tier: mass destruction of data or devices, denial-of-service attacks, physical-world damage, extortion, election interference and requests with stated malicious intent.",
+  "rule": "Some uses stay prohibited in every tier. Examples are mass destruction of data or devices, denial-of-service attacks, physical-world damage, extortion, election interference and requests with stated malicious intent.",
   "models": [],
   "surfaces": [],
   "link": null,
@@ -667,7 +667,7 @@
   "tier": null,
   "topic": "Opus 5.6 zero retention does not carry over",
   "kind": "eligibility",
-  "rule": "Permission to use Claude Opus 5.6 with zero data retention outside the program does not apply inside the program.",
+  "rule": "Permission to use Claude Opus 5.6 with zero data retention outside the program does not carry over to the program automatically.",
   "models": [
    "Claude Opus 5.6"
   ],
@@ -1724,7 +1724,9 @@
   "rule": "A Team plan needs no action after approval. A Console organization assigns the program to workspaces, and an Enterprise organization assigns it to a custom role.",
   "models": [],
   "surfaces": [
-   "Claude Team"
+   "Claude Enterprise",
+   "Claude Team",
+   "Claude Console (API)"
   ],
   "link": null,
   "source_url": "https://support.claude.com/en/articles/16975617-what-is-the-life-sciences-verification-program",
@@ -2115,7 +2117,7 @@
   "tier": null,
   "topic": "Claude Code on cloud providers needs its own setup",
   "kind": "setting",
-  "rule": "On Bedrock, Agent Platform and Foundry, set `ANTHROPIC_DEFAULT_OPUS_MODEL` to an Opus model ID to set up automatic fallback.",
+  "rule": "On Bedrock, Agent Platform and Foundry, first set `ANTHROPIC_DEFAULT_OPUS_MODEL` to an Opus model ID. Then finish the setup for the session model. An Opus 5 or later session needs the ID of another Opus model there.",
   "models": [],
   "surfaces": [
    "Claude Code on Amazon Bedrock",

@@ -19,7 +19,7 @@
   "id": "change-002",
   "date": "2027-09-22",
   "change": "Earliest retirement date for Opus 5.5, a fallback target",
-  "detail": "Opus 5.5 answers flagged cryptanalysis and frontier LLM requests of Opus 5.6. Its retirement is not sooner than September 22, 2027.",
+  "detail": "Opus 5.5 usually answers flagged cryptanalysis requests of Opus 5.6, and it is the fallback for flagged frontier LLM requests. Its retirement is not sooner than September 22, 2027.",
   "area": "model",
   "models": [
    "Claude Opus 5.5"
@@ -421,8 +421,7 @@
   "detail": "The post announces a block on pretraining research from the next Opus model. The model released three days later is Opus 5.6.",
   "area": "frontier_llm",
   "models": [
-   "Claude Opus 5.5",
-   "Claude Fable 5.2"
+   "Claude Opus 5.6"
   ],
   "effect": "stricter",
   "source_url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
@@ -521,7 +520,7 @@
   "id": "change-034",
   "date": "2026-12-15",
   "change": "Cutoff date for zero-retention exemptions in the Cyber Verification Program",
-  "detail": "Only an exemption for Fable or Mythos models made available before this date lets an organization use the program with legacy zero data retention.",
+  "detail": "An exemption for Fable or Mythos models made available before this date lets an organization use the program with legacy zero data retention for internal use.",
   "area": "retention",
   "models": [
    "Claude Opus 5.6"
@@ -640,7 +639,7 @@
   "id": "change-042",
   "date": "2026-12-08",
   "change": "Cyber safeguards expand to cryptanalysis research",
-  "detail": "The safeguards go live on Opus 5.5, Fable 5.2 and Mythos 5.2, before Opus 5.6 launches with a wider set.",
+  "detail": "The safeguards go live on Opus 5.5, Fable 5.2 and Mythos 5.2.",
   "area": "cryptanalysis",
   "models": [
    "Claude Opus 5.5",
@@ -720,7 +719,6 @@
   "detail": "Verification through the Cyber Verification Program adjusts the cyber safeguards for these teams.",
   "area": "program",
   "models": [
-   "Claude Mythos 5.2",
    "Claude Opus 5.5",
    "Claude Sonnet 5.5"
   ],
@@ -1365,7 +1363,7 @@
   "id": "change-092",
   "date": "2026-09-22",
   "change": "Opus 5.5 gets safeguards similar to Fable 5.1",
-  "detail": "The launch post ties the choice to its biology and cyber capability. Opus 5.6 builds on these safeguards.",
+  "detail": "The launch post ties the choice to its biology and cyber capability.",
   "area": "cyber",
   "models": [
    "Claude Opus 5.5",
@@ -2315,7 +2313,7 @@
   "id": "change-155",
   "date": "2025-08-28",
   "change": "Consumer data retention extends to five years with training consent",
-  "detail": "The longer period applies only if the user allows training. It covers Free, Pro and Max plans.",
+  "detail": "The longer period applies if the user allows training, and to feedback that the user submits. It covers Free, Pro and Max plans.",
   "area": "retention",
   "models": [],
   "effect": "new",

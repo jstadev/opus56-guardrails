@@ -500,6 +500,26 @@ async function route() {
   if (value) show(asked).filter('refusal_category', value);
 }
 
+/* ---------- stars ---------- */
+/** The live number from GitHub. Without an answer, the links stay and show no number. */
+async function stars() {
+  try {
+    let count = sessionStorage.getItem('stars');
+    if (count === null) {
+      const answer = await fetch(`https://api.github.com/repos/${REPO.slice(19)}`);
+      if (!answer.ok) return;
+      count = String((await answer.json()).stargazers_count);
+      sessionStorage.setItem('stars', count);
+    }
+    if (!/^\d+$/.test(count)) return;
+    for (const place of document.querySelectorAll('[data-stars]')) {
+      place.textContent = `★ ${Number(count).toLocaleString('en')}`;
+      place.setAttribute('aria-label', `${count} stars`);
+      place.setAttribute('role', 'img');
+    }
+  } catch { /* GitHub did not answer, or storage is off */ }
+}
+
 /* ---------- start ---------- */
 function theme() {
   const dark = document.documentElement.dataset.theme === 'dark';
@@ -522,6 +542,7 @@ async function start() {
   const more = pick('Cloud platforms', CLOUD.map((s) => [s, name(s)]), '', (s) => { seg.set(''); place(s); });
   const seg = segment($('surfaces'), MAIN.map((s) => [s, name(s)]), surface, (s) => { more.set(''); place(s); });
   $('clouds').replaceWith(more.node);
+  stars();
   addEventListener('hashchange', route);
   route();
   try {
