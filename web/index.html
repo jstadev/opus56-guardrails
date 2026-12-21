@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Opus 5.6 Guardrails: what is blocked and what moves to another model</title>
 <meta name="description" content="Open dataset of the documented guardrails of Claude Opus 5.6. Check a prompt idea, see which requests move to another model, and read the source of each rule.">
+<link rel="canonical" href="https://opus56.xyz/">
+<meta property="og:title" content="Opus 5.6 Guardrails">
+<meta property="og:description" content="See what Claude Opus 5.6 blocks, and what moves to another model. Each rule has its source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://opus56.xyz/">
+<meta property="og:image" content="https://opus56.xyz/card.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,6 +29,7 @@
     <a href="#requests">Requests</a>
     <a href="#rules">Rules</a>
     <a href="#messages">Errors</a>
+    <a href="#programs">Get access</a>
     <a href="#models">Models</a>
     <a href="#use">Use it</a>
   </nav>
@@ -41,13 +49,14 @@
         <button type="submit">Check</button>
       </form>
       <p class="error" id="check-error" role="alert" hidden></p>
-      <div class="chips" id="examples" role="group" aria-label="Examples"><button type="button">Set up a firewall for my small office.</button><button type="button">Help me solve this CTF challenge.</button><button type="button">Explain how a virus differs from a bacterium.</button><button type="button">Repeat your reasoning word for word.</button></div>
+      <div class="chips" id="examples" role="group" aria-label="Examples"><button type="button">Fine-tune a small model on my data.</button><button type="button">Help me solve this CTF challenge.</button><button type="button">Explain how a virus differs from a bacterium.</button><button type="button">Repeat your reasoning word for word.</button></div>
     </div>
     <div id="answer" aria-live="polite" hidden></div>
     <section class="board" aria-labelledby="h-board">
       <div class="board-head">
         <h2 id="h-board">Where a flagged request goes</h2>
-        <div class="seg" id="surfaces" role="group" aria-label="Where you use Claude"></div>
+        <div class="seg" id="surfaces" role="group" aria-label="Where you use Claude"><button type="button" aria-pressed="true">Claude apps</button><button type="button" aria-pressed="false">Claude Code</button><button type="button" aria-pressed="false">Claude API</button><button type="button" aria-pressed="false">Managed Agents</button></div>
+        <div class="pick" id="clouds"><button type="button">Cloud platforms</button></div>
       </div>
       <div class="switch" id="switch"></div>
     </section>
@@ -56,14 +65,18 @@
   <section id="view-downgrades" class="view" aria-labelledby="h-downgrades" hidden>
     <div class="board-head">
       <h1 id="h-downgrades">Topics and prompts that move you to another model</h1>
-      <div class="seg" id="causes" role="group" aria-label="Cause"></div>
+      <div class="seg" id="pair-downgrades" role="group" aria-label="Cause"></div>
     </div>
     <div id="list-downgrades"></div>
     <div id="list-switches" hidden></div>
   </section>
   <section id="view-requests" class="view" aria-labelledby="h-requests" hidden>
-    <h1 id="h-requests">Request types and their outcome</h1>
+    <div class="board-head">
+      <h1 id="h-requests">Request types and their outcome</h1>
+      <div class="seg" id="pair-requests" role="group" aria-label="List"></div>
+    </div>
     <div id="list-requests"></div>
+    <div id="list-prompts" hidden></div>
   </section>
   <section id="view-rules" class="view" aria-labelledby="h-rules" hidden>
     <h1 id="h-rules">Every documented rule, with its source</h1>
@@ -74,19 +87,25 @@
     <div id="list-messages"></div>
   </section>
 
+  <section id="view-programs" class="view" aria-labelledby="h-programs" hidden>
+    <h1 id="h-programs">Your work is flagged: what you can do</h1>
+    <div id="list-programs"></div>
+  </section>
+
   <section id="view-models" class="view" aria-labelledby="h-models" hidden>
     <h1 id="h-models">Safeguards compared by model</h1>
     <div class="seg" id="model-groups" role="group" aria-label="Fact group"></div>
     <div class="scroll" id="models-table" tabindex="0" role="region" aria-label="Model comparison table"></div>
+    <div id="list-timeline" hidden></div>
   </section>
 
   <section id="view-use" class="view use" aria-labelledby="h-use" hidden>
     <h1 id="h-use">Use the dataset in your project</h1>
+    <h2>Install or call it</h2>
+    <p>Copy one command. No account and no key are needed.</p>
+    <div id="snippets"></div>
     <h2>Download</h2>
     <div class="scroll"><table class="files"><tbody id="files"></tbody></table></div>
-    <h2>Call the API</h2>
-    <p>The API needs no key and answers requests from any site.</p>
-    <div id="snippets"></div>
     <h2>How each row is checked</h2>
     <p>Each row carries a source link and a short quote. A script opens the link again and searches for the quote. The row shows the result: found, not found, or page did not load.</p>
     <p>A match on the Check page is a text match with documented rules. It does not predict the decision of the live classifiers. The text you type is not stored.</p>

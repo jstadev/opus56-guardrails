@@ -27,7 +27,7 @@ MIN_COVER, MIN_SCORE = 0.28, 3.8  # below these, a match is chance
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml",
          ".js": "text/javascript; charset=utf-8", ".woff2": "font/woff2", ".json": "application/json; charset=utf-8",
          ".jsonl": "application/x-ndjson; charset=utf-8", ".csv": "text/csv; charset=utf-8",
-         ".txt": "text/plain; charset=utf-8"}
+         ".txt": "text/plain; charset=utf-8", ".png": "image/png"}
 HEADERS = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
                                "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; "
@@ -110,7 +110,7 @@ class Index:
 
 def table(name):
     path = DATA / f"{name}.json"
-    return json.loads(path.read_text()) if path.exists() else []
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
 FILTERS = {
@@ -121,6 +121,9 @@ FILTERS = {
     "switches": ("kind", "surface"),
     "messages": ("surface", "kind", "refusal_category"),
     "models": ("model_id", "fact"),
+    "prompts": ("refusal_category", "expected", "target_model", "origin"),
+    "programs": ("program", "tier", "kind"),
+    "timeline": ("area", "effect"),
 }
 
 
@@ -219,7 +222,7 @@ class Handler(BaseHTTPRequestHandler):
             headers.setdefault("Cache-Control", "no-cache")
             if self.headers.get("If-None-Match") == etag:
                 status, body = 304, b""
-        if len(body) > 1024 and "font" not in ctype and "gzip" in self.headers.get("Accept-Encoding", ""):
+        if len(body) > 1024 and not ctype.startswith(("font", "image/png")) and "gzip" in self.headers.get("Accept-Encoding", ""):
             body = zipped(body) if len(body) > 200_000 else gzip.compress(body, 5)
             headers["Content-Encoding"] = "gzip"
         headers["Vary"] = "Accept-Encoding"
@@ -269,7 +272,9 @@ class Handler(BaseHTTPRequestHandler):
         path = (base / (name or "index.html")).resolve()
         if path.suffix not in TYPES or not path.is_relative_to(base) or not path.is_file():
             return self.fail(404, "not found")
-        extra = {"Cache-Control": "public, max-age=31536000, immutable"} if path.suffix == ".woff2" else None
+        extra = api if base is DATA else {}
+        if path.suffix == ".woff2":
+            extra = {"Cache-Control": "public, max-age=31536000, immutable"}
         return self.send(path.read_bytes(), TYPES[path.suffix], extra=extra)
 
     do_HEAD = do_GET

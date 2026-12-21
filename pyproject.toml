@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opus56-guardrails"
+dynamic = ["version"]
+description = "The documented guardrails of Claude Opus 5.6 as a dataset, a command line tool, an MCP server and a web app."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "web/fonts/OFL.txt"]
+keywords = ["claude", "opus", "guardrails", "refusals", "mcp"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://opus56.xyz"
+Repository = "https://github.com/jstadev/opus56-guardrails"
+
+[project.scripts]
+opus56 = "opus56_guardrails.opus56:main"
+opus56-mcp = "opus56_guardrails.opus56:mcp"
+
+[tool.hatch.version]
+path = "mcp_server.py"
+
+# The repository root becomes one package folder. server.py and guardrails.py find data/ and web/ next to their own file.
+[tool.hatch.build.targets.wheel]
+include = ["/guardrails.py", "/server.py", "/mcp_server.py", "/opus56.py", "/data", "/web"]
+sources = { "" = "opus56_guardrails" }
+
+[tool.hatch.build.targets.sdist]
+include = ["/guardrails.py", "/server.py", "/mcp_server.py", "/opus56.py", "/data", "/web"]

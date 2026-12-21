@@ -20,7 +20,7 @@ TEXT_KEYS = ("title", "guardrail", "category", "trigger", "system_action", "sour
 
 def load(path=DATA):
     """Return every row as a dict."""
-    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def find(rows, words=(), layer=None, category=None, lane=None, scope=None, confidence=None,
