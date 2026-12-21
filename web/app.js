@@ -514,8 +514,6 @@ async function stars() {
     if (!/^\d+$/.test(count)) return;
     for (const place of document.querySelectorAll('[data-stars]')) {
       place.textContent = `★ ${Number(count).toLocaleString('en')}`;
-      place.setAttribute('aria-label', `${count} stars`);
-      place.setAttribute('role', 'img');
     }
   } catch { /* GitHub did not answer, or storage is off */ }
 }
